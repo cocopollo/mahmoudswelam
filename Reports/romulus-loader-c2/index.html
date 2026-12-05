@@ -243,6 +243,14 @@
       <h2>The full cluster</h2>
       <p>23 indicators across DEDIK SERVICES, MillenialHost and Cloudflare, active from 17 October to 11 November 2026.</p>
       <p class="sub">Mapped in OSINT Pivot Launcher, my own pivoting tool.</p>
+    </div>
+  </section>
+  <section class="story">
+    <div class="panel">
+      <p class="case">08 · Exposure</p>
+      <h2>Nowhere to hide</h2>
+      <p>Each server was built separately, but every one served the same login page. Public scan data kept a record of all seventeen.</p>
+      <p class="sub">Sources: urlscan.io, Shodan, crt.sh, AlienVault OTX and GreyNoise.</p>
       <a class="more" href="#file">Read the report</a>
     </div>
   </section>
@@ -475,7 +483,7 @@
 
 <script>
 (() => {
-  const NAMES = ['Cold open', 'Initial lead', 'Fingerprint', 'Infrastructure', 'Activity', 'Host profile', 'Page title', 'Full cluster', 'Report'];
+  const NAMES = ['Cold open', 'Initial lead', 'Fingerprint', 'Infrastructure', 'Activity', 'Host profile', 'Page title', 'Full cluster', 'Exposure', 'Report'];
   const PAPER = '#f2f2ee', DIM = '#8f8f89', RED = '#d8402f', RULE = '#3a3a37';
   const MONO = 'ui-monospace, Menlo, Consolas, monospace', TYPE = "'Special Elite', ui-monospace, monospace";
   const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -489,7 +497,7 @@
   const lerp = (a, b, t) => a + (b - a) * t;
   const df = s => s.replace(/\.(?=[^.]*$)/, '[.]');   // defang the last dot
 
-  // Continuous section index: 0 at the cold open, 8 once the report is in view
+  // Continuous section index: 0 at the cold open, 9 once the report is in view
   function scrollIndex() {
     const mid = scrollY + innerHeight * 0.5;
     for (let i = 0; i < sections.length; i++) {
@@ -506,7 +514,7 @@
     numEl.textContent = String(i + 1).padStart(2, '0');
     nameEl.textContent = NAMES[i];
     ticks.forEach((t, k) => t.classList.toggle('on', k === i));
-    document.body.classList.toggle('reading', v > 7.45);
+    document.body.classList.toggle('reading', v > 8.45);
     const lift = mobile ? 0 : smooth(0.04, 0.45, v);
     heroName.style.transform = `translateY(${-lift * 10}vh)`; heroName.style.opacity = 1 - lift;
   }
@@ -824,10 +832,137 @@
     ix.globalAlpha = 1;
   }
 
+  /* 08: exposure. The panel stands small in the dark holding its hash; the public sources open
+     their eyes on it and fingers point in from every side. */
+  const EYES = {   // [u, v] in the drawing region, width as a share of its short side, tilt, label
+    desk: [[0.17, 0.11, 0.30, -0.12, 'URLSCAN.IO'], [0.62, 0.05, 0.25, 0.06, 'SHODAN'], [0.93, 0.31, 0.31, 0.16, 'GREYNOISE'],
+           [0.87, 0.82, 0.33, -0.1, 'CRT.SH'], [0.11, 0.63, 0.26, 0.1, 'ALIENVAULT OTX'], [0.42, 1.0, 0.42, 0.04, ''], [1.1, -0.06, 0.36, 0.22, '']],
+    phone: [[0.14, 0.1, 0.3, -0.1, 'URLSCAN.IO'], [0.86, 0.1, 0.29, 0.1, 'SHODAN'], [0.9, 0.66, 0.29, 0.12, 'GREYNOISE'],
+            [0.1, 0.66, 0.28, -0.08, 'OTX'], [0.5, 0.94, 0.27, 0.04, 'CRT.SH']]
+  };
+  const FINGERS = {   // [angle it comes from (deg), tip distance, length, width, bend] in short-side units, aimed between the eyes
+    desk: [[193, 0.31, 0.46, 0.07, 0.03], [256, 0.31, 0.44, 0.068, -0.03], [310, 0.33, 0.48, 0.072, 0.025],
+           [10, 0.32, 0.5, 0.074, -0.03], [68, 0.31, 0.46, 0.07, 0.03], [130, 0.33, 0.44, 0.068, -0.025]],
+    phone: [[190, 0.32, 0.42, 0.075, 0.03], [270, 0.33, 0.4, 0.072, -0.03], [350, 0.32, 0.44, 0.078, 0.03], [58, 0.33, 0.42, 0.075, -0.03], [122, 0.34, 0.4, 0.072, 0.03]]
+  };
+
+  function drawEye(E, ew, tilt, o, look, a) {
+    const h = ew * 0.42 * o, cs = Math.cos(tilt), sn = Math.sin(tilt);
+    const P = (x, y) => [E[0] + x * cs - y * sn, E[1] + x * sn + y * cs];
+    const upper = bez(P(-ew / 2, 0), P(0, -h * 1.25), P(ew / 2, 0)), lower = bez(P(ew / 2, 0), P(0, h * 1.05), P(-ew / 2, 0));
+    ix.globalAlpha = a; ix.strokeStyle = PAPER;
+    if (o < 0.08) { inkPath(ix, bez(P(-ew / 2, 0), P(0, ew * 0.05), P(ew / 2, 0)), 1, 1.2); return; }   // shut: one lid line
+    ix.fillStyle = '#000'; ix.beginPath(); upper.concat(lower).forEach(([x, y], i) => i ? ix.lineTo(x, y) : ix.moveTo(x, y)); ix.closePath(); ix.fill();
+    ix.save(); ix.clip();
+    const ir = ew * 0.17, k = Math.min(1, Math.hypot(look[0] - E[0], look[1] - E[1]) / (ew * 2));
+    const ang = Math.atan2(look[1] - E[1], look[0] - E[0]), I = [E[0] + Math.cos(ang) * ew * 0.13 * k, E[1] + Math.sin(ang) * h * 0.3 * k];
+    ix.globalAlpha = a * 0.8; ix.fillStyle = PAPER; ix.beginPath(); ix.arc(I[0], I[1], ir, 0, 6.283); ix.fill();
+    ix.globalAlpha = a * 0.35; ix.strokeStyle = '#000'; ix.lineWidth = 1;
+    for (let k2 = 0; k2 < 16; k2++) {
+      const q = k2 / 16 * 6.283; ix.beginPath();
+      ix.moveTo(I[0] + Math.cos(q) * ir * 0.48, I[1] + Math.sin(q) * ir * 0.48); ix.lineTo(I[0] + Math.cos(q) * ir * 0.9, I[1] + Math.sin(q) * ir * 0.9); ix.stroke();
+    }
+    ix.globalAlpha = a; ix.fillStyle = '#000'; ix.beginPath(); ix.arc(I[0], I[1], ir * 0.38, 0, 6.283); ix.fill();
+    ix.restore();
+    ix.globalAlpha = a; ix.strokeStyle = PAPER;
+    inkPath(ix, upper, 1, 1.1); inkPath(ix, lower, 1, 1.1);
+    ix.globalAlpha = a * 0.75; inkPath(ix, bez(P(-ew * 0.42, -h * 0.5), P(0, -h * 1.75), P(ew * 0.44, -h * 0.45)), 1, 1);   // crease
+    ix.globalAlpha = a * 0.45; inkPath(ix, bez(P(-ew * 0.3, h * 0.72), P(0, h * 1.25), P(ew * 0.32, h * 0.7)), 1, 0.9);       // lower lid
+  }
+
+  // A pointing finger: knuckles, a slight bend, a nail, and a base that fades into the dark
+  function drawFinger(T, d, L, w, a, bend) {
+    const n = [-d[1], d[0]], r = w * 0.44, B = [T[0] - d[0] * L, T[1] - d[1] * L], C = [T[0] - d[0] * r, T[1] - d[1] * r];
+    const knuckle = f => 0.05 * (Math.exp(-((f - 0.36) ** 2) / 0.004) + Math.exp(-((f - 0.68) ** 2) / 0.004));
+    const hw = f => w * 0.5 * (1.04 - 0.16 * f + knuckle(f));
+    const cen = f => { const b = Math.sin(f * Math.PI) * bend * L; return [lerp(B[0], C[0], f) + n[0] * b, lerp(B[1], C[1], f) + n[1] * b]; };
+    const side = s => Array.from({ length: 15 }, (_, i) => { const f = i / 14, c = cen(f), h = hw(f) * s; return [c[0] + n[0] * h, c[1] + n[1] * h]; });
+    const ang = Math.atan2(n[1], n[0]), tip = Array.from({ length: 11 }, (_, i) => { const q = ang - i / 10 * Math.PI; return [C[0] + Math.cos(q) * r, C[1] + Math.sin(q) * r]; });
+    const outline = side(1).concat(tip, side(-1).reverse());
+    const fade = (al) => { const g = ix.createLinearGradient(B[0], B[1], C[0], C[1]); g.addColorStop(0, `rgba(242,242,238,0)`); g.addColorStop(0.32, `rgba(242,242,238,${al})`); return g; };
+    ix.globalAlpha = a; ix.fillStyle = fade(0.84);   // pale fingers, as in a print: ink lines on paper
+    ix.beginPath(); outline.forEach(([x, y], i) => i ? ix.lineTo(x, y) : ix.moveTo(x, y)); ix.closePath(); ix.fill();
+    ix.strokeStyle = fade(1); inkPath(ix, outline, 1, 0.9);
+    const at = (f, s) => { const c = cen(f); return [c[0] + n[0] * w * s, c[1] + n[1] * w * s]; };
+    const nf = 1 - (w * 0.95) / L, nt = 1 - (w * 0.12) / L;   // nail, near the tip
+    ix.strokeStyle = '#000'; ix.globalAlpha = a * 0.85;
+    inkPath(ix, [at(nt, 0.3), at(nf, 0.3), at(nf, -0.2), at(nt, -0.2)], 1, 0.5, true);
+    inkPath(ix, bez(at(nf + (nt - nf) * 0.25, 0.26), at(nf + (nt - nf) * 0.12, 0.05), at(nf + (nt - nf) * 0.25, -0.16)), 1, 0.4);
+    [0.36, 0.68].forEach(f => {   // knuckle creases
+      inkPath(ix, bez(at(f - 0.015, 0.38), at(f + 0.03, 0.05), at(f - 0.015, -0.3)), 1, 0.5);
+      ix.globalAlpha = a * 0.45; inkPath(ix, bez(at(f + 0.035, 0.22), at(f + 0.06, 0.02), at(f + 0.035, -0.16)), 1, 0.4); ix.globalAlpha = a * 0.85;
+    });
+    ix.globalAlpha = a * 0.3; inkPath(ix, side(-0.62).slice(4, 13), 1, 0.6);   // shade along one side
+  }
+
+  function drawWatch(a, p, t) {
+    const R = region(), S0 = Math.min(R.w, R.h), key = mobile ? 'phone' : 'desk';
+    const C = [R.x + R.w * 0.5, R.y + R.h * (mobile ? 0.47 : 0.48)];
+    const pw = mobile ? R.w * 0.34 : Math.min(R.w * 0.3, 190), ph = pw * 0.66;
+
+    // the beam, laid across the floor to the panel
+    const beamA = smooth(0, 0.25, p);
+    if (beamA > 0) {
+      const A1 = [C[0] - pw * 0.28, C[1] + ph * 0.55], A2 = [C[0] + pw * 0.12, C[1] + ph * 0.62];
+      const W1 = mobile ? [R.x - 12, R.y + R.h * 0.86] : [R.x - R.w * 0.08, R.y + R.h * 0.8], W2 = mobile ? [R.x + R.w * 0.26, R.y + R.h * 1.06] : [R.x + R.w * 0.2, R.y + R.h * 1.12];
+      ix.globalAlpha = a * beamA * 0.085; ix.fillStyle = PAPER;
+      ix.beginPath(); ix.moveTo(...A1); ix.lineTo(...A2); ix.lineTo(...W2); ix.lineTo(...W1); ix.closePath(); ix.fill();
+      ix.strokeStyle = PAPER;
+      for (let k = 0; k <= 8; k++) { const f = k / 8; ix.globalAlpha = a * beamA * (0.06 + 0.08 * Math.sin(f * Math.PI)); inkPath(ix, [[lerp(A1[0], A2[0], f), lerp(A1[1], A2[1], f)], [lerp(W1[0], W2[0], f), lerp(W1[1], W2[1], f)]], 1, 0.8); }
+    }
+
+    // eyes open one by one, blink now and then, and keep looking at the panel
+    EYES[key].forEach(([u, v, s, tilt, label], i) => {
+      const open = smooth(0.22 + i * 0.075, 0.36 + i * 0.075, p);
+      if (open <= 0) return;
+      const ph0 = (t + i * 1.7) % (4.6 + i * 0.7), blink = reduced ? 1 : (ph0 < 0.14 ? Math.abs(ph0 - 0.07) / 0.07 : 1);
+      const E = [R.x + R.w * u, R.y + R.h * v], ew = S0 * s;
+      const j = reduced ? 0 : (byteAt(i, Math.floor(t * 0.9)) / 255 - 0.5) * ew * 0.6;   // small darting glances
+      drawEye(E, ew, tilt, open * blink, [C[0] + j, C[1] + j * 0.4], a);
+      if (label) {
+        ix.globalAlpha = a * smooth(0.6, 1, open); ix.fillStyle = DIM; ix.font = `${mobile ? 8 : 10}px ${TYPE}`;
+        const lw = ix.measureText(label).width; ix.fillText(label, E[0] - lw / 2, E[1] + ew * 0.32 + (mobile ? 10 : 14));
+      }
+    });
+
+    // fingers slide in from the dark and point
+    FINGERS[key].forEach(([deg, dt, ln, wd, bend], i) => {
+      const e = smooth(0.42 + i * 0.05, 0.62 + i * 0.05, p);
+      if (e <= 0) return;
+      const q = deg * Math.PI / 180, from = [Math.cos(q), Math.sin(q)], d = [-from[0], -from[1]];
+      const dist = S0 * (dt + (1 - e) * 0.6), T = [C[0] + from[0] * dist, C[1] + from[1] * dist];
+      drawFinger(T, d, S0 * ln, S0 * wd, a * Math.min(1, e * 1.6), bend);
+    });
+
+    // the panel, small in the middle, clutching its hash
+    const pa = a * smooth(0.04, 0.2, p), x0 = C[0] - pw / 2, y0 = C[1] - ph / 2, bar = mobile ? 10 : 14;
+    if (pa > 0) {
+      const dp = smooth(0.04, 0.34, p);
+      ix.globalAlpha = pa; ix.fillStyle = '#000'; ix.fillRect(x0, y0, pw, ph);
+      ix.strokeStyle = PAPER; inkPath(ix, rect(x0, y0, pw, ph), dp, 0.9, true);
+      inkPath(ix, [[x0, y0 + bar], [x0 + pw, y0 + bar]], dp, 0.6);
+      [0, 1, 2].forEach(k => inkPath(ix, circlePts(x0 + 7 + k * 7, y0 + bar / 2, 2, 10), dp, 0.3, true));
+      ix.globalAlpha = pa * smooth(0.2, 0.34, p); ix.fillStyle = PAPER; ix.font = `800 ${mobile ? 11 : 15}px Archivo, sans-serif`; stretch('condensed');
+      const tw = ix.measureText('Romulus').width; ix.fillText('Romulus', C[0] - tw / 2, y0 + bar + ph * 0.2); stretch('normal');
+      ix.globalAlpha = pa;
+      [0, 1, 2].forEach(k => inkPath(ix, rect(C[0] - pw * 0.27, y0 + bar + ph * (0.34 + k * 0.17), pw * 0.54, ph * 0.11), smooth(0.2 + k * 0.03, 0.34, p), 0.4, true));
+      const hp = smooth(0.3, 0.42, p);
+      if (hp > 0) {   // the one spot of colour: the hash it cannot hide
+        const cw = pw * 0.86, chh = mobile ? 15 : 21;
+        ix.save(); ix.translate(C[0], y0 + ph + chh * 0.15); ix.rotate(-0.06); ix.scale(0.7 + 0.3 * hp, 0.7 + 0.3 * hp);
+        ix.globalAlpha = pa * hp; ix.fillStyle = RED; ix.fillRect(-cw / 2, -chh / 2, cw, chh);
+        ix.fillStyle = '#000'; ix.font = `600 ${mobile ? 8.5 : 11}px ${MONO}`;
+        const hs = HASH.slice(0, 8) + '…', hw = ix.measureText(hs).width; ix.fillText(hs, -hw / 2, 0.5);
+        ix.restore();
+      }
+    }
+    ix.globalAlpha = 1;
+  }
+
   let blank = false;
   function draw2D(t) {
     const sv = sView;
-    if (sv > 7.6) {
+    if (sv > 8.6) {
       if (!blank) { ix.setTransform(1, 0, 0, 1, 0, 0); ix.clearRect(0, 0, ink.width, ink.height); blank = true; }
       return;
     }
@@ -841,6 +976,8 @@
     if (decA > 0) drawDecode(decA, reduced ? 1 : smooth(0.55, 1.0, sv));
     const bA = smooth(1.4, 1.75, sv) * (1 - smooth(7.25, 7.5, sv));
     if (bA > 0) drawBoard(bA, sv);
+    const wA = smooth(7.45, 7.8, sv) * (1 - smooth(8.3, 8.55, sv));
+    if (wA > 0) drawWatch(wA, reduced ? 1 : smooth(7.5, 8.05, sv), t);
   }
 
   // Loupe: shows raw bytes under the drawing, and steps aside over links, buttons and text
