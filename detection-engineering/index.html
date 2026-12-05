@@ -161,6 +161,12 @@
   @media (max-width:720px) { .menu { position:static; margin-left:14px; } header nav .menu-panel { left:18px; right:18px; top:calc(100% - 4px); min-width:0; } }
   @media (max-width:480px) { .site-nav > a[href*="medium.com"] { display:none; } }
   @media (max-width:400px) { .menu { margin-left:11px; } }
+
+  /* Opening image: an eye that never stops watching, and one small figure trying not to be seen */
+  .watch { position:relative; height:clamp(240px, 54vh, 540px); background:#000; overflow:hidden; border-bottom:1px solid var(--rule); }
+  .watch canvas { position:absolute; inset:0; width:100%; height:100%; display:block; }
+  .watch + main .intro { padding-top:2.4rem; }
+  @media (max-width:720px) { .watch { height:clamp(220px, 40vh, 360px); } }
 </style>
 </head>
 <body>
@@ -168,6 +174,7 @@
   <strong><a href="../index.html">Mahmoud Swelam</a></strong>
   <nav class="site-nav" aria-label="Site"><details class="menu"><summary>Research</summary><div class="menu-panel"><p>Reports</p><a href="../Reports/romulus-loader-c2/index.html">Hunting Romulus Loader C2</a><a href="../Reports/StarkTech%20Incident%20Report%201dab727b1373804eb103cf7d2c5c8702.html">StarkTech incident report</a><p>Field notes</p><a href="../war-ground/index.html">War Ground</a></div></details><details class="menu on"><summary>Learning</summary><div class="menu-panel"><a href="../detection-engineering/index.html" aria-current="page">Detection engineering guide</a><a href="../labs/index.html">DFIR labs</a><a href="/mahmoudswelam/learning/windows-intrusion-forensics/">Windows intrusion forensics</a></div></details><details class="menu"><summary>Art</summary><div class="menu-panel"><a href="../art/index.html">Phantom Admin</a><a href="../art/gallery/index.html">Gallery</a></div></details><a href="https://medium.com/@mahmoud.o.swelam" target="_blank" rel="noopener">Blog</a><a href="../index.html#contact">Contact</a></nav>
 </header>
+<div class="watch" aria-hidden="true"><canvas id="watch"></canvas></div>
 
 <main>
   <section class="intro">
@@ -606,6 +613,125 @@ __fprintf_chk  __memset_chk  __printf_chk  <span class="c-b">__stack_chk_f
 </main>
 
 <footer><a href="#contents">Back to contents</a><a href="../index.html">Back to the main page</a></footer>
+<script>
+(() => {
+  // Opening image: a giant eye hangs in the black sky and follows one small figure creeping over
+  // the dune. Scrolling moves the figure on; the eye keeps up, and blinks now and then.
+  const cv = document.getElementById('watch'); if (!cv) return;
+  const box = cv.parentNode, x = cv.getContext('2d');
+  const RED = '#d8402f', PAPER = '#f2f2ee', INK = '#000';
+  const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const DPR = Math.min(devicePixelRatio || 1, 2);
+  const lerp = (a, b, t) => a + (b - a) * t, clamp = (v, a, b) => Math.max(a, Math.min(b, v));
+  let W = 0, H = 0, mobile = false, boil = 0, look = null, fx = null;
+
+  const n2 = (px, py, s) => Math.sin(px * 0.045 + py * 0.031 + boil * 2.1 + s) * 0.6 + Math.sin(px * 0.11 - py * 0.07 + boil * 3.3 + s * 1.7) * 0.4;
+  // a polyline drawn as two wobbly pen strokes, like the rest of the site
+  function ink(pts, w, amp, color, closed) {
+    const P = closed ? pts.concat([pts[0]]) : pts, dense = [];
+    for (let i = 0; i < P.length - 1; i++) {
+      const [x1, y1] = P[i], [x2, y2] = P[i + 1], n = Math.max(1, Math.ceil(Math.hypot(x2 - x1, y2 - y1) / 6));
+      for (let j = 0; j < n; j++) dense.push([lerp(x1, x2, j / n), lerp(y1, y2, j / n)]);
+    }
+    dense.push(P[P.length - 1]);
+    x.strokeStyle = color; x.lineCap = 'round'; x.lineJoin = 'round';
+    [[0, w], [4.1, w * 0.45]].forEach(([seed, lw]) => {
+      x.beginPath(); x.lineWidth = lw;
+      dense.forEach(([px, py], i) => { const qx = px + n2(px, py, seed) * amp, qy = py + n2(py, px, seed + 2) * amp; i ? x.lineTo(qx, qy) : x.moveTo(qx, qy); });
+      x.stroke();
+    });
+  }
+  const cubic = (A, B, C, D, n = 30) => Array.from({ length: n + 1 }, (_, i) => {
+    const t = i / n, u = 1 - t;
+    return [u * u * u * A[0] + 3 * u * u * t * B[0] + 3 * u * t * t * C[0] + t * t * t * D[0], u * u * u * A[1] + 3 * u * u * t * B[1] + 3 * u * t * t * C[1] + t * t * t * D[1]];
+  });
+  const fillPoly = (pts, color) => { x.fillStyle = color; x.beginPath(); pts.forEach(([px, py], i) => i ? x.lineTo(px, py) : x.moveTo(px, py)); x.closePath(); x.fill(); };
+
+  function duneY(px) { return H * (mobile ? 0.84 : 0.86) - H * 0.03 * Math.sin(px / W * Math.PI * 1.3 + 0.4) - H * 0.014 * Math.sin(px / W * Math.PI * 3.1); }
+
+  function eye(t, F) {
+    const ew = Math.min(W * (mobile ? 0.72 : 0.5), H * 1.05), E = [W * 0.5, H * 0.38], tilt = -0.05;
+    const ph = (t % 6.4), open = reduced ? 1 : (ph > 6.22 ? Math.abs(ph - 6.31) / 0.09 : 1);   // a blink every few seconds
+    const P = ([u, v]) => { const px = u * ew, py = v * ew * open; return [E[0] + px * Math.cos(tilt) - py * Math.sin(tilt), E[1] + px * Math.sin(tilt) + py * Math.cos(tilt)]; };
+    const upper = cubic([-0.5, 0.03], [-0.52, -0.36], [0.12, -0.44], [0.5, -0.1]).map(P);
+    const lower = cubic([0.5, -0.1], [0.3, 0.3], [-0.4, 0.36], [-0.5, 0.03]).map(P);
+    if (open < 0.12) { ink(upper, ew * 0.012, 1.6, RED); ink(upper, ew * 0.006, 1, INK); return; }
+    fillPoly(upper.concat(lower), RED);
+    // the pupil, looking at the figure, inside the eye only
+    const want = [-ew * 0.04 + clamp((F[0] - E[0]) / (W * 0.4), -1, 1) * ew * 0.26, clamp((F[1] - E[1]) / (H * 0.5), 0, 1) * ew * 0.15];
+    look = look && !reduced ? [lerp(look[0], want[0], 0.08), lerp(look[1], want[1], 0.08)] : want;
+    const C = [E[0] + look[0], E[1] + look[1] * open], r = ew * 0.105;
+    x.save(); x.beginPath(); upper.concat(lower).forEach(([px, py], i) => i ? x.lineTo(px, py) : x.moveTo(px, py)); x.closePath(); x.clip();
+    x.fillStyle = INK; x.beginPath(); x.arc(C[0], C[1], r, 0, 6.283); x.fill();
+    x.strokeStyle = INK;
+    for (let k = 0; k < 9; k++) {   // the ring around it, drawn in broken strokes
+      const a0 = k / 9 * 6.283 + Math.sin(k * 3.7 + boil) * 0.08, a1 = a0 + 0.55 + Math.sin(k * 1.9) * 0.12;
+      x.lineWidth = ew * (0.012 + 0.006 * Math.sin(k * 2.3)); x.beginPath(); x.arc(C[0], C[1], r * 1.32, a0, a1); x.stroke();
+    }
+    x.fillStyle = PAPER; x.beginPath(); x.ellipse(C[0] + ew * 0.012, C[1] + r * 0.45, ew * 0.009, ew * 0.006, -0.3, 0, 6.283); x.fill();
+    x.restore();
+    // heavy lid lines inside the edge, and a rough red edge against the sky
+    const inset = pts => pts.map(([px, py]) => [lerp(px, E[0], 0.06), lerp(py, E[1] - ew * 0.02, 0.09)]);
+    ink(inset(upper).slice(0, 26), ew * 0.026, 1.8, INK);
+    ink(inset(lower).slice(14), ew * 0.012, 1.4, INK);
+    ink(upper.concat(lower), ew * 0.008, 2.2, RED, true);
+    upper.forEach(([px, py], i) => {   // flicks off the upper lid
+      if (i % 2 || i < 3 || i > 27) return;
+      const q = Math.atan2(py - E[1], px - E[0]), L = ew * (0.008 + 0.014 * ((i * 7) % 5) / 4);
+      ink([[px, py], [px + Math.cos(q) * L, py + Math.sin(q) * L]], ew * 0.004, 0.6, RED);
+    });
+  }
+
+  function figure(F, t, moving) {
+    const s = H * 0.065, step = moving ? Math.sin(F[0] / (s * 0.9)) : 0, bob = moving ? Math.abs(step) * 0.04 : 0;
+    const slope = Math.atan2(duneY(F[0] + 6) - duneY(F[0] - 6), 12);
+    x.save(); x.translate(F[0], F[1]); x.rotate(slope * 0.6); x.scale(s, s);
+    x.fillStyle = 'rgba(0,0,0,.55)'; x.beginPath(); x.ellipse(-0.05, 0.02, 0.42, 0.06, 0, 0, 6.283); x.fill();   // its shadow on the sand
+    x.strokeStyle = PAPER; x.lineCap = 'round'; x.lineJoin = 'round';
+    const hip = [0, -0.42 - bob], sh = [0.3, -0.64 - bob];
+    x.lineWidth = 0.13;
+    [[[0.2 + 0.08 * step, -0.22], [0.28 + 0.16 * step, 0]], [[-0.12 - 0.06 * step, -0.24], [-0.24 - 0.16 * step, 0]]].forEach(([knee, foot]) => {
+      x.beginPath(); x.moveTo(...hip); x.lineTo(...knee); x.lineTo(...foot); x.stroke();
+    });
+    x.lineWidth = 0.22; x.beginPath(); x.moveTo(...hip); x.lineTo(...sh); x.stroke();            // hunched back
+    x.lineWidth = 0.1; x.beginPath(); x.moveTo(sh[0], sh[1]); x.lineTo(0.5, -0.5 - bob); x.lineTo(0.56, -0.36 - bob); x.stroke();   // arm out for balance
+    x.fillStyle = PAPER; x.beginPath(); x.arc(0.42, -0.76 - bob, 0.13, 0, 6.283); x.fill();       // head, low
+    x.fillStyle = INK; x.beginPath(); x.arc(0.47, -0.78 - bob, 0.025, 0, 6.283); x.fill();        // it glances up
+    x.restore();
+  }
+
+  function draw(t) {
+    x.setTransform(DPR, 0, 0, DPR, 0, 0);
+    x.fillStyle = INK; x.fillRect(0, 0, W, H);
+    const p = clamp(scrollY / (H * 0.9), 0, 1), want = lerp(0.26, 0.66, p);
+    const prev = fx; fx = fx === null || reduced ? want : lerp(fx, want, 0.06);
+    const F = [fx * W, duneY(fx * W)];
+    eye(t, F);
+    const ground = []; for (let px = -10; px <= W + 10; px += 10) ground.push([px, duneY(px)]);   // the dune
+    fillPoly(ground.concat([[W + 10, H + 10], [-10, H + 10]]), RED);
+    ink(ground, 1.6, 1.2, RED);
+    for (let k = 0; k < 14; k++) {   // dry marks in the sand
+      const px = ((k * 0.137 + 0.05) % 1) * W, py = duneY(px) + H * (0.03 + ((k * 0.29) % 1) * 0.1), L = W * (0.01 + ((k * 0.43) % 1) * 0.025);
+      x.globalAlpha = 0.55; ink([[px, py], [px + L, py - L * 0.04]], 1.1, 0.8, INK); x.globalAlpha = 1;
+    }
+    figure(F, t, prev !== null && Math.abs(fx - prev) > 0.0004);
+  }
+
+  function resize() {
+    W = box.clientWidth; H = box.clientHeight; mobile = W <= 720;
+    cv.width = Math.round(W * DPR); cv.height = Math.round(H * DPR);
+    draw(0);
+  }
+  addEventListener('resize', resize); resize();
+  if (reduced) { addEventListener('scroll', () => draw(0), { passive: true }); return; }
+  const t0 = performance.now();
+  (function frame() {
+    const t = (performance.now() - t0) / 1000;
+    if (box.getBoundingClientRect().bottom > 0) { boil = Math.floor(t * 8) / 8; draw(t); }
+    requestAnimationFrame(frame);
+  })();
+})();
+</script>
 <script>
 (() => {
   // one menu open at a time; a tap outside or Escape closes it
