@@ -167,6 +167,205 @@
   .watch canvas { position:absolute; inset:0; width:100%; height:100%; display:block; }
   .watch + main .intro { padding-top:2.4rem; }
   @media (max-width:720px) { .watch { height:clamp(220px, 40vh, 360px); } }
+
+  /* Hands-on task: a story strip, annotated events, hunt output and an answer box per question */
+  .room { border:1px solid var(--rule); margin:1rem 0 2rem; background:#070707; }
+  .task-bar { display:flex; flex-wrap:wrap; align-items:center; gap:.6rem 1rem; padding:1rem 1.2rem; background:var(--panel); border-bottom:1px solid var(--rule); border-left:4px solid #d8402f; }
+  .task-no { font-size:.72rem; font-weight:700; letter-spacing:.08em; background:#d8402f; color:#000; padding:.25rem .55rem; }
+  .task-bar h3 { margin:0; flex:1 1 16rem; font-size:clamp(1.15rem, 2.2vw, 1.35rem); }
+  .chips { display:flex; gap:.4rem; flex-wrap:wrap; }
+  .chips span { font-size:.72rem; border:1px solid #3a3a37; padding:.2rem .6rem; color:var(--dim); border-radius:999px; white-space:nowrap; }
+  .task-body { padding:1.4rem 1.2rem 1.2rem; }
+  .task-body > * { margin:0; }
+  .task-body > * + * { margin-top:1.1rem; }
+  .task-body > .label { margin-top:2.2rem; }
+  .task-body > .label + * { margin-top:.6rem; }
+
+  .goals { border:1px solid rgba(143,209,158,.35); background:rgba(143,209,158,.07); padding:.8rem 1rem .3rem; }
+  .goals .label { color:#8fd19e; }
+  .goals ul { margin:.3rem 0 .5rem; }
+  .goals li { font-size:.94rem; }
+
+  .strip { list-style:none; padding:0; display:grid; grid-template-columns:repeat(4, minmax(0, 1fr)); gap:.8rem; counter-reset:none; }
+  .strip li { border:1px solid var(--rule); background:#000; padding:.6rem .7rem .3rem; margin:0; }
+  .strip svg { display:block; width:100%; height:auto; background:var(--panel); border-radius:4px; margin-bottom:.6rem; }
+  .strip .step { font-family:var(--mono); font-size:.72rem; color:#f0a35a; margin:0 0 .25rem; }
+  .strip h4 { margin:0 0 .3rem; font-size:.95rem; }
+  .strip p { font-size:.86rem; line-height:1.45; }
+  @media (max-width:860px) { .strip { grid-template-columns:repeat(2, minmax(0, 1fr)); } }
+  @media (max-width:520px) { .strip { grid-template-columns:minmax(0, 1fr); } }
+
+  .strip .i-win, .strip .i-proc, .strip .i-tag-box { fill:#000; stroke:#55554f; stroke-width:1.5; }
+  .strip .i-line { stroke:#55554f; stroke-width:1.5; fill:none; }
+  .strip .i-dot { fill:#55554f; }
+  .strip .i-file-red, .strip .i-tag-red, .strip .i-proc-red { fill:rgba(216,64,47,.18); stroke:#d8402f; stroke-width:1.6; }
+  .strip .i-line-red { stroke:#d8402f; stroke-width:1.6; fill:none; }
+  .strip .i-red-t { fill:#f28b82; font:800 11px Archivo, system-ui, sans-serif; }
+  .strip .i-cursor { fill:var(--paper); stroke:#000; stroke-width:1; }
+  .strip .i-burst { stroke:var(--paper); stroke-width:1.6; stroke-linecap:round; }
+  .strip .i-db { fill:rgba(120,150,220,.13); stroke:#8ca5e1; stroke-width:1.6; }
+  .strip .i-cap { fill:var(--dim); font:10.5px var(--mono); }
+  .strip .i-clock { fill:none; stroke:#f0a35a; stroke-width:1.6; }
+  .strip .i-link { stroke:#8fd19e; stroke-width:1.6; fill:none; stroke-linecap:round; }
+  .strip .i-mini { fill:var(--text); font:10.5px Archivo, system-ui, sans-serif; }
+  .strip .i-js { fill:#f28b82; font:800 10px Archivo, system-ui, sans-serif; }
+  .strip .i-arrowline { stroke:var(--dim); stroke-width:1.4; fill:none; stroke-dasharray:3 3; }
+  .strip .i-arrowhead { stroke:var(--dim); stroke-width:1.4; fill:none; }
+  .strip .i-pname { fill:var(--paper); font:600 12px var(--mono); }
+  .strip .i-gear { fill:none; stroke:#f0a35a; stroke-width:3.4; stroke-dasharray:3.4 2.4; }
+  .strip .i-hole { fill:none; stroke:#f0a35a; stroke-width:1.4; }
+  .strip .i-badge { fill:var(--paper); }
+  .strip .i-badge-t { fill:#000; font:800 9px Archivo, system-ui, sans-serif; letter-spacing:.06em; }
+  .strip .i-power { fill:rgba(143,209,158,.07); stroke:#55554f; stroke-width:1.5; }
+  .strip .i-power-l { stroke:#8fd19e; stroke-width:3; stroke-linecap:round; fill:none; }
+  .strip .i-check { stroke:#8fd19e; stroke-width:2.6; fill:none; stroke-linecap:round; stroke-linejoin:round; }
+
+  .tl { list-style:none; padding:0; border-left:2px solid var(--rule); margin-left:.4rem !important; }
+  .tl li { display:grid; grid-template-columns:7.2rem 6rem minmax(0, 1fr); gap:.25rem .8rem; align-items:baseline; padding:.45rem 0 .45rem 1.1rem; position:relative; font-size:.9rem; margin:0; }
+  .tl li::before { content:""; position:absolute; left:-6px; top:.8rem; width:10px; height:10px; border-radius:50%; background:#55554f; }
+  .tl li:has(.hot)::before { background:#d8402f; }
+  .tl .tl-t { font-family:var(--mono); font-size:.78rem; color:var(--dim); }
+  .tl .tl-id { font-size:.74rem; font-weight:700; border:1px solid #3a3a37; padding:.08rem .45rem; justify-self:start; white-space:nowrap; }
+  .tl .tl-id.hot { background:#d8402f; color:#000; border-color:#d8402f; }
+  @media (max-width:560px) { .tl li { grid-template-columns:auto auto; justify-content:start; } .tl li > span:last-child { grid-column:1 / -1; } }
+
+  .evgrid { display:grid; grid-template-columns:minmax(0, 1.4fr) minmax(0, 1fr); gap:1rem 1.4rem; align-items:start; }
+  @media (max-width:860px) { .evgrid { grid-template-columns:minmax(0, 1fr); } .evgrid .notes { margin-bottom:.6rem; } }
+  .ev { border:1px solid #3a3a37; background:#000; margin:0; }
+  .ev-title { display:flex; flex-direction:column; gap:.15rem; padding:.55rem .8rem; background:#1a1a19; border-bottom:1px solid #3a3a37; }
+  .ev-title span { font-size:.7rem; color:var(--dim); }
+  .ev-title strong { font-size:.92rem; }
+  .ev dl { display:grid; grid-template-columns:9rem minmax(0, 1fr); margin:0; }
+  .ev dt { color:var(--dim); font-size:.8rem; padding:.42rem .8rem; border-bottom:1px solid var(--rule); }
+  .ev dd { margin:0; padding:.42rem .8rem; border-bottom:1px solid var(--rule); font-family:var(--mono); font-size:.78rem; line-height:1.5; overflow-wrap:anywhere; }
+  .ev dl > :nth-last-child(-n+2) { border-bottom:0; }
+  .ev mark { background:rgba(216,64,47,.2); color:var(--paper); box-shadow:0 0 0 1px rgba(216,64,47,.6); padding:0 .15em; }
+  .ev i, .notes i { font-style:normal; display:inline-grid; place-items:center; width:1.3rem; height:1.3rem; border-radius:50%; background:#d8402f; color:#000; font:700 .72rem Archivo, system-ui, sans-serif; vertical-align:middle; }
+  .ev i { margin-left:.45rem; }
+  .notes p { font-size:.9rem; line-height:1.55; margin:0 0 .7rem; }
+  .notes i { margin-right:.45rem; }
+  @media (max-width:560px) { .ev dl { grid-template-columns:minmax(0, 1fr); } .ev dt { border-bottom:0; padding-bottom:0; font-size:.72rem; } }
+
+  .callout { border-left:3px solid; padding:.7rem 1rem .25rem; }
+  .callout p { font-size:.94rem; }
+  .callout .label { margin-bottom:.3rem; }
+  .callout.tip { border-color:#8fd19e; background:rgba(143,209,158,.07); }
+  .callout.tip .label { color:#8fd19e; }
+  .callout.warn { border-color:#f0a35a; background:rgba(240,163,90,.07); }
+  .callout.warn .label { color:#f0a35a; }
+
+  .term { border:1px solid #3a3a37; background:var(--panel); }
+  .term-bar { display:flex; align-items:center; gap:6px; padding:.45rem .75rem; background:#1a1a19; border-bottom:1px solid #3a3a37; }
+  .term-bar span { width:9px; height:9px; border-radius:50%; background:#44443f; }
+  .term-bar b { font-weight:600; font-size:.74rem; color:var(--dim); margin-left:.45rem; }
+  .term pre { border:0; background:none; }
+  .results { border-top:1px solid #3a3a37; overflow-x:auto; }
+  .results table { font-family:var(--mono); font-size:.76rem; white-space:nowrap; }
+  .results th { font-family:Archivo, system-ui, sans-serif; }
+  .task-body > .note { font-size:.8rem; color:var(--dim); margin-top:.5rem; max-width:70ch; }
+
+  .quiz { border:1px solid var(--rule); background:#000; padding:.9rem 1.1rem .3rem; }
+  .quiz-head { display:flex; justify-content:space-between; align-items:baseline; gap:1rem; flex-wrap:wrap; }
+  .score { font-size:.8rem; font-weight:700; color:#8fd19e; margin:0; }
+  .q { padding:.85rem 0; border-top:1px solid var(--rule); }
+  .quiz-head + .q { border-top:0; }
+  .q > p { margin:0 0 .55rem; font-weight:600; color:var(--paper); font-size:.95rem; }
+  .qa { display:flex; flex-wrap:wrap; gap:.5rem; align-items:center; }
+  .qa input { flex:1 1 13rem; min-width:0; background:var(--panel); border:1px solid #3a3a37; color:var(--paper); font:.88rem var(--mono); padding:.55rem .7rem; border-radius:0; }
+  .qa input::placeholder { color:#6d6d68; }
+  .qa input:focus { outline:1px solid var(--paper); outline-offset:0; }
+  .qa button { background:#d8402f; color:#000; border:0; font:700 .85rem Archivo, system-ui, sans-serif; padding:.6rem 1.15rem; cursor:pointer; }
+  .qa button:focus-visible { outline:1px solid var(--paper); outline-offset:2px; }
+  .res { font-size:.85rem; flex-basis:100%; min-height:0; }
+  .res:empty { display:none; }
+  .q.ok input { border-color:#8fd19e; }
+  .q.ok button { background:#8fd19e; }
+  .q.ok .res { color:#8fd19e; }
+  .q.no .res { color:#f28b82; }
+  .q details { margin-top:.5rem; font-size:.85rem; }
+  .q summary { cursor:pointer; color:var(--dim); width:max-content; }
+  .q details p { margin:.35rem 0 0; font-size:.86rem; color:var(--text); }
+
+  /* icons */
+  .sprite { position:absolute; width:0; height:0; overflow:hidden; }
+  .ico { width:1.05em; height:1.05em; vertical-align:-.18em; margin-right:.45em; fill:none; stroke:currentColor; stroke-width:1.8; stroke-linecap:round; stroke-linejoin:round; flex:none; }
+  .ico-lg { width:30px; height:30px; flex:none; fill:none; stroke:#f0a35a; stroke-width:1.6; stroke-linecap:round; stroke-linejoin:round; margin-top:.1rem; }
+  .chips span { display:inline-flex; align-items:center; gap:.35rem; }
+  .chips .ico { margin:0; }
+  .task-body > .label { display:flex; align-items:center; color:#b9b9b3; }
+  .task-body > .label .ico { color:#f0a35a; width:1.25em; height:1.25em; }
+  .labshot figcaption .ico { color:var(--dim); }
+
+  /* richer story pictures */
+  .strip .s-frame { fill:#0d0d0c; stroke:#5a5a55; stroke-width:1.5; }
+  .strip .s-screen { fill:rgba(120,150,220,.16); }
+  .strip .s-task { fill:#1c1c1b; }
+  .strip .s-start { fill:#8ca5e1; }
+  .strip .s-tray { fill:#6d6d68; }
+  .strip .s-stroke { stroke:#5a5a55; stroke-width:2; stroke-linecap:round; fill:none; }
+  .strip .s-dimicon path { fill:rgba(242,242,238,.1); stroke:#6d6d68; stroke-width:1; }
+  .strip .s-select { fill:rgba(140,165,225,.12); stroke:#8ca5e1; stroke-dasharray:3 2; }
+  .strip .s-exe { fill:#2a0f0c; stroke:#d8402f; stroke-width:1.6; }
+  .strip .s-exe-l { fill:none; stroke:#d8402f; stroke-width:1.6; }
+  .strip .s-exe-tag { fill:#d8402f; }
+  .strip .s-exe-t { fill:#000; font:800 8px Archivo, system-ui, sans-serif; }
+  .strip .s-label { fill:#c9c9c3; font:10px Archivo, system-ui, sans-serif; }
+  .strip .s-ripple { fill:none; stroke:#f2f2ee; stroke-width:1.2; opacity:.55; }
+  .strip .s-ripple2 { opacity:.25; }
+  .strip .s-cursor { fill:#f2f2ee; stroke:#000; stroke-width:1; }
+  .strip .s-pill-red { fill:rgba(216,64,47,.2); stroke:#d8402f; }
+  .strip .s-shield { fill:#f28b82; }
+  .strip .s-pill-t { fill:#f28b82; font:800 9px Archivo, system-ui, sans-serif; letter-spacing:.06em; }
+  .strip .s-flow { stroke:#8f8f89; stroke-width:1.5; fill:none; stroke-dasharray:4 3; }
+  .strip .s-head { stroke:#8f8f89; stroke-width:1.5; fill:none; stroke-linecap:round; stroke-linejoin:round; }
+  .strip .s-db-top { fill:rgba(140,165,225,.3); stroke:#8ca5e1; stroke-width:1.6; }
+  .strip .s-db { fill:rgba(120,150,220,.14); stroke:#8ca5e1; stroke-width:1.6; }
+  .strip .s-db-band { fill:none; stroke:#8ca5e1; stroke-width:1.2; opacity:.6; }
+  .strip .s-db-t { fill:#f2f2ee; font:800 13px Archivo, system-ui, sans-serif; letter-spacing:.08em; }
+  .strip .s-cap { fill:#8f8f89; font:10px var(--mono); }
+  .strip .s-link-l { fill:none; stroke:#6d6d68; stroke-width:1.2; stroke-dasharray:2 2.5; }
+  .strip .s-card { fill:#000; stroke:#5a5a55; }
+  .strip .s-card-red { fill:rgba(216,64,47,.16); stroke:#d8402f; }
+  .strip .s-card-t { fill:#f2f2ee; font:600 10.5px Archivo, system-ui, sans-serif; }
+  .strip .s-clock { fill:none; stroke:#f0a35a; stroke-width:1.6; stroke-linecap:round; }
+  .strip .s-chain { fill:none; stroke:#8fd19e; stroke-width:1.6; stroke-linecap:round; }
+  .strip .s-scroll { fill:rgba(216,64,47,.25); stroke:#d8402f; stroke-width:1.3; }
+  .strip .s-js { fill:#f28b82; font:800 8px Archivo, system-ui, sans-serif; }
+  .strip .s-proc { fill:#000; stroke:#5a5a55; stroke-width:1.5; }
+  .strip .s-proc-red { fill:rgba(216,64,47,.14); stroke:#d8402f; stroke-width:1.6; }
+  .strip .s-gear { fill:none; stroke:#f0a35a; stroke-width:3.2; stroke-dasharray:3.2 2.2; }
+  .strip .s-gear-hole { fill:none; stroke:#f0a35a; stroke-width:1.4; }
+  .strip .s-pname { fill:#f2f2ee; font:600 12px var(--mono); }
+  .strip .s-pill { fill:#f0a35a; }
+  .strip .s-pill-paper { fill:#f2f2ee; }
+  .strip .s-pill-dark { fill:#000; font:800 9px Archivo, system-ui, sans-serif; letter-spacing:.04em; }
+  .strip .s-shield-dark { fill:#000; }
+  .strip .s-net { fill:none; stroke:#f28b82; stroke-width:1.4; stroke-dasharray:3 3; }
+  .strip .s-cloud { fill:rgba(242,242,238,.06); stroke:#8f8f89; stroke-width:1.4; }
+  .strip .s-rss { fill:none; stroke:#f0a35a; stroke-width:1.8; stroke-linecap:round; }
+  .strip .s-rss-dot { fill:#f0a35a; }
+  .strip .s-ring { fill:rgba(143,209,158,.06); stroke:#5a5a55; stroke-width:1.5; }
+  .strip .s-restart, .strip .s-power { fill:none; stroke:#8fd19e; stroke-width:2.6; stroke-linecap:round; stroke-linejoin:round; }
+  .strip .s-power { stroke:#f2f2ee; stroke-width:2.2; }
+  .strip .s-panel { fill:#000; stroke:#5a5a55; }
+  .strip .s-head-t { fill:#8f8f89; font:700 8.5px Archivo, system-ui, sans-serif; letter-spacing:.08em; }
+  .strip .s-row { fill:rgba(242,242,238,.04); stroke:#3a3a37; }
+  .strip .s-row-red { fill:rgba(216,64,47,.16); stroke:#d8402f; }
+  .strip .s-row-t { fill:#dcdcd6; font:10.5px Archivo, system-ui, sans-serif; }
+  .strip .s-ok { fill:none; stroke:#8fd19e; stroke-width:1.9; stroke-linecap:round; stroke-linejoin:round; }
+  .strip .s-hit { fill:#d8402f; }
+
+  /* what the payload does */
+  .behav { list-style:none; padding:0; display:grid; grid-template-columns:repeat(auto-fill, minmax(16rem, 1fr)); gap:.8rem; }
+  .behav li { display:flex; gap:.8rem; border:1px solid var(--rule); background:#000; padding:.85rem .9rem .45rem; margin:0; }
+  .behav li > div { min-width:0; }
+  .behav h4 { margin:0 0 .3rem; font-size:.95rem; }
+  .behav p { font-size:.86rem; line-height:1.5; margin:0 0 .45rem; }
+  .behav .att { font-family:var(--mono); font-size:.72rem; color:#f0a35a; }
+  .trylab { display:flex; gap:.9rem; border:1px dashed #5a5a55; padding:.95rem 1rem .4rem; background:rgba(140,165,225,.05); }
+  .trylab .ico-lg { stroke:#8ca5e1; }
+  .trylab .label { color:#8ca5e1; margin-bottom:.35rem; }
+  .trylab p { font-size:.92rem; }
 </style>
 </head>
 <body>
@@ -184,7 +383,7 @@
 
   <nav id="contents" class="toc" aria-labelledby="contents-h">
     <h2 id="contents-h">Contents</h2>
-    <div class="toc-cols"><div class="toc-phase"><p class="toc-phase-name"><a href="#orientation">Orientation</a></p><div class="toc-group"><ul><li><a href="#s2">Every deep topic follows the same six parts</a></li><li><a href="#s3">Six phases, 18 topics, one detection loop</a></li><li><a href="#s4">How the roadmap presents each topic</a></li><li><a href="#s5">The detection loop: behaviour to validated rule</a></li></ul></div></div><div class="toc-phase"><p class="toc-phase-name"><a href="#phase-1">1. Foundations</a></p><div class="toc-group"><p class="toc-topic"><a href="#s7">T1 · SOC logs and Sigma</a></p><ul><li><a href="#s7">A rule is only as good as your grip on the event that feeds it</a></li><li><a href="#s8">Eleven Event IDs every investigation touches</a></li><li><a href="#s9">Read 4624 by Logon Type, read 4625 by Status and SubStatus</a></li><li><a href="#s10">The official Logon Type table</a></li><li><a href="#s11">Sysmon and PowerShell: the richer view</a></li><li><a href="#s12">Stitching one intrusion from Event IDs</a></li><li><a href="#s13">Three required keys: title, logsource, detection</a></li><li><a href="#s14">Modifiers, correlations and filters</a></li><li><a href="#s15">One modifier, five dash variants in the query</a></li><li><a href="#s16">Real SigmaHQ rules converted to SPL</a></li><li><a href="#s17">Brute force as a correlation rule</a></li><li><a href="#s18">A dozen commands cover most hunts</a></li><li><a href="#s19">TeamCity CVE-2023-42793: what the logs would show</a></li><li><a href="#s20">Onyx Sleet&#x27;s chain, read as a SOC analyst</a></li><li><a href="#s21">Four resources, each with a different job</a></li><li><a href="#s22">Answer these without notes</a></li></ul></div><div class="toc-group"><p class="toc-topic"><a href="#s23">T2 · C, C++, Python</a></p><ul><li><a href="#s23">Read the code behind the behaviour, script the triage</a></li><li><a href="#s24">From C source to a running process</a></li><li><a href="#s25">Pointers and structs, seen in memory</a></li><li><a href="#s26">A 30-line Python triage script, run live</a></li><li><a href="#s27">Pick one main C route, then fill gaps</a></li></ul></div><div class="toc-group"><p class="toc-topic"><a href="#s28">T3 · x86-64 assembly</a></p><ul><li><a href="#s28">Connect C to registers, the stack and calls</a></li><li><a href="#s29">Windows x64 versus System V AMD64</a></li><li><a href="#s30">Microsoft&#x27;s own parameter table</a></li><li><a href="#s31">score(1, 2, 3, 4, 5, 6) at the call site</a></li><li><a href="#s32">Where each ABI parks the register arguments</a></li><li><a href="#s33">The frame, rebuilt from real disassembly</a></li><li><a href="#s34">Microsoft&#x27;s diagram of the same frame</a></li><li><a href="#s35">One route, plus Microsoft&#x27;s rules</a></li></ul></div><div class="toc-group"><p class="toc-topic"><a href="#s36">T4 · OS boundaries</a></p><ul><li><a href="#s36">Every sensor sits on one side of the user/kernel line</a></li><li><a href="#s37">CreateFileW crossing from ring 3 to ring 0</a></li><li><a href="#s38">How a virtual address becomes a physical one</a></li><li><a href="#s39">Two resources, read selectively</a></li></ul></div><div class="toc-group"><p class="toc-topic"><a href="#s40">T5 · Windows internals</a></p><ul><li><a href="#s40">Every rule field is a projection of an internal structure</a></li><li><a href="#s41">Kernel structures you trust, user structures that can lie</a></li><li><a href="#s42">Integrity levels and UAC token types</a></li><li><a href="#s43">Process access rights are a bitmask you can read</a></li><li><a href="#s44">The rights table behind GrantedAccess</a></li><li><a href="#s45">Process creation, step by step</a></li><li><a href="#s46">Free docs, a course, or the book: pick one</a></li></ul></div><div class="toc-group"><p class="toc-topic"><a href="#s47">T6 · Win32 API</a></p><ul><li><a href="#s47">The Windows API is a set of DLLs; learn its contracts</a></li><li><a href="#s48">Load-time versus run-time linking</a></li><li><a href="#s49">DLL search order: the first hit wins</a></li><li><a href="#s50">The twelve steps, in Microsoft&#x27;s words</a></li><li><a href="#s51">Search-order hijacking in a real intrusion</a></li><li><a href="#s52">DllMain runs as a side effect of loading</a></li><li><a href="#s53">Build small programs from the official examples</a></li></ul></div><div class="toc-group"><p class="toc-topic"><a href="#s54">T7 · RE and PE analysis</a></p><ul><li><a href="#s54">Decide in minutes what a file from an alert really is</a></li><li><a href="#s55">PE layout, top to bottom</a></li><li><a href="#s56">The data directories in the optional header</a></li><li><a href="#s57">Headers and imports of a real PE32+</a></li><li><a href="#s58">Reading sections: permissions, sizes, entropy</a></li><li><a href="#s59">A YARA rule that checks the PE structure</a></li><li><a href="#s60">A ten-minute static triage checklist</a></li><li><a href="#s61">Reference, two tool intros, one classic book</a></li></ul></div></div><div class="toc-phase"><p class="toc-phase-name"><a href="#phase-2">2. Observe and detect</a></p><div class="toc-group"><p class="toc-topic"><a href="#s63">T8 · WinDbg dynamic analysis</a></p><ul><li><a href="#s63">See the state behind an event before you write the rule</a></li><li><a href="#s64">The WinDbg commands that cover triage</a></li><li><a href="#s65">Each debugger view has a telemetry twin</a></li><li><a href="#s66">Free on-ramps, from first breakpoint to kernel</a></li></ul></div><div class="toc-group"><p class="toc-topic"><a href="#s67">T9 · Purple lab workflow</a></p><ul><li><a href="#s67">Generate the behaviour, then collect your own ground truth</a></li></ul></div><div class="toc-group"><p class="toc-topic"><a href="#s68">T10 · Telemetry validation</a></p><ul><li><a href="#s68">Prove the whole chain, and learn which link broke</a></li><li><a href="#s69">Every Sysmon Event ID on one page</a></li><li><a href="#s70">Microsoft&#x27;s own warning about Event ID 10</a></li><li><a href="#s71">Sysmon configuration, and where it goes blind</a></li><li><a href="#s72">One atomic test is one procedure, not a technique</a></li><li><a href="#s73">Know the sensor, then test it in your lab</a></li></ul></div><div class="toc-group"><p class="toc-topic"><a href="#s74">T11 · Intro to DE</a></p><ul><li><a href="#s74">The core skill: behaviour to validated, documented rule</a></li><li><a href="#s75">Ten sections every rule should ship with</a></li><li><a href="#s76">Detect what costs the adversary most to change</a></li><li><a href="#s77">&quot;CurrentVersion Autorun Keys Modification&quot;</a></li><li><a href="#s78">Syntax, tests, robustness, and a template</a></li></ul></div><div class="toc-group"><p class="toc-topic"><a href="#s79">T12 · Getting a rule into SigmaHQ</a></p><ul><li><a href="#s79">Three gates between your rule and the main branch</a></li><li><a href="#s80">Your idea may already be a rule</a></li><li><a href="#s81">Every header field has a house rule</a></li><li><a href="#s82">Title and level must tell the same story</a></li><li><a href="#s83">Same logic, written the way reviewers expect</a></li><li><a href="#s84">Ten planted mistakes, then run the checks</a></li><li><a href="#s85">Four of the five test jobs, run locally</a></li><li><a href="#s86">sigma check: nine issues, and any one fails the job</a></li><li><a href="#s87">Open the PR: 14 checks run against it</a></li><li><a href="#s88">Goodlog: your rule must stay silent on clean Windows</a></li><li><a href="#s89">Regression tests prove the rule still fires</a></li><li><a href="#s90">Fill the template, and show your test evidence</a></li><li><a href="#s91">Gate 3: a maintainer edits, approves, merges</a></li><li><a href="#s92">Four edits the reviewer made before merging</a></li><li><a href="#s93">Everything the gates check is public</a></li></ul></div></div><div class="toc-phase"><p class="toc-phase-name"><a href="#phase-3">3. Windows tradecraft</a></p><div class="toc-group"><p class="toc-topic"><a href="#s95">T13 · COM and WMI</a></p><ul><li><a href="#s95">The components underneath WMI and many autostarts</a></li></ul></div><div class="toc-group"><p class="toc-topic"><a href="#s96">T14 · WMI tradecraft</a></p><ul><li><a href="#s96">From the WMI mechanism to its evidence</a></li><li><a href="#s97">The WMI filter, exactly as Mandiant published it</a></li></ul></div></div><div class="toc-phase"><p class="toc-phase-name"><a href="#phase-4">4. Windows kernel</a></p><div class="toc-group"><p class="toc-topic"><a href="#s99">T15 · Kernel internals and debugging</a></p><ul><li><a href="#s99">Inspect the kernel objects behind your telemetry</a></li><li><a href="#s100">Microsoft&#x27;s ETW model</a></li></ul></div></div><div class="toc-phase"><p class="toc-phase-name"><a href="#phase-5">5. Linux detection</a></p><div class="toc-group"><p class="toc-topic"><a href="#s102">T16 · Processes and permissions</a></p><ul><li><a href="#s102">/proc is your live ground truth</a></li><li><a href="#s103">Reading status and maps for one process</a></li><li><a href="#s104">Credentials, capabilities, and who ran what</a></li><li><a href="#s105">Skip what you already do well</a></li></ul></div><div class="toc-group"><p class="toc-topic"><a href="#s106">T17 · Debugging with GDB</a></p><ul><li><a href="#s106">The GDB commands an analyst actually uses</a></li><li><a href="#s107">Arguments and return address, live</a></li><li><a href="#s108">Your own analysis is telemetry too</a></li></ul></div><div class="toc-group"><p class="toc-topic"><a href="#s109">T18 · Stack and mitigations</a></p><ul><li><a href="#s109">Where the saved return address lives</a></li><li><a href="#s110">Six mitigations, checked in one minute</a></li><li><a href="#s111">Crashes and mitigation drift are what you see</a></li></ul></div></div><div class="toc-phase"><p class="toc-phase-name"><a href="#phase-6">6. Scope and plan</a></p><div class="toc-group"><ul><li><a href="#s113">Mastery is a portfolio of tested detections</a></li><li><a href="#s114">What &quot;done&quot; looks like, phase by phase</a></li><li><a href="#s115">Where every claim in this guide comes from</a></li></ul></div></div></div>
+    <div class="toc-cols"><div class="toc-phase"><p class="toc-phase-name"><a href="#orientation">Orientation</a></p><div class="toc-group"><ul><li><a href="#s2">Every deep topic follows the same six parts</a></li><li><a href="#s3">Six phases, 18 topics, one detection loop</a></li><li><a href="#s4">How the roadmap presents each topic</a></li><li><a href="#s5">The detection loop: behaviour to validated rule</a></li></ul></div></div><div class="toc-phase"><p class="toc-phase-name"><a href="#phase-1">1. Foundations</a></p><div class="toc-group"><p class="toc-topic"><a href="#s7">T1 · SOC logs and Sigma</a></p><ul><li><a href="#s7">A rule is only as good as your grip on the event that feeds it</a></li><li><a href="#s8">Eleven Event IDs every investigation touches</a></li><li><a href="#s9">Read 4624 by Logon Type, read 4625 by Status and SubStatus</a></li><li><a href="#s10">The official Logon Type table</a></li><li><a href="#s11">Sysmon and PowerShell: the richer view</a></li><li><a href="#s12">Stitching one intrusion from Event IDs</a></li><li><a href="#s13">Three required keys: title, logsource, detection</a></li><li><a href="#s14">Modifiers, correlations and filters</a></li><li><a href="#s15">One modifier, five dash variants in the query</a></li><li><a href="#s16">Real SigmaHQ rules converted to SPL</a></li><li><a href="#s17">Brute force as a correlation rule</a></li><li><a href="#s18">A dozen commands cover most hunts</a></li><li><a href="#s19">TeamCity CVE-2023-42793: what the logs would show</a></li><li><a href="#s20">Onyx Sleet&#x27;s chain, read as a SOC analyst</a></li><li><a href="#s21">Four resources, each with a different job</a></li><li><a href="#s22">Answer these without notes</a></li></ul></div><div class="toc-group"><p class="toc-topic"><a href="#s23">T2 · C, C++, Python</a></p><ul><li><a href="#s23">Read the code behind the behaviour, script the triage</a></li><li><a href="#s24">From C source to a running process</a></li><li><a href="#s25">Pointers and structs, seen in memory</a></li><li><a href="#s26">A 30-line Python triage script, run live</a></li><li><a href="#s27">Pick one main C route, then fill gaps</a></li></ul></div><div class="toc-group"><p class="toc-topic"><a href="#s28">T3 · x86-64 assembly</a></p><ul><li><a href="#s28">Connect C to registers, the stack and calls</a></li><li><a href="#s29">Windows x64 versus System V AMD64</a></li><li><a href="#s30">Microsoft&#x27;s own parameter table</a></li><li><a href="#s31">score(1, 2, 3, 4, 5, 6) at the call site</a></li><li><a href="#s32">Where each ABI parks the register arguments</a></li><li><a href="#s33">The frame, rebuilt from real disassembly</a></li><li><a href="#s34">Microsoft&#x27;s diagram of the same frame</a></li><li><a href="#s35">One route, plus Microsoft&#x27;s rules</a></li></ul></div><div class="toc-group"><p class="toc-topic"><a href="#s36">T4 · OS boundaries</a></p><ul><li><a href="#s36">Every sensor sits on one side of the user/kernel line</a></li><li><a href="#s37">CreateFileW crossing from ring 3 to ring 0</a></li><li><a href="#s38">How a virtual address becomes a physical one</a></li><li><a href="#s39">Two resources, read selectively</a></li></ul></div><div class="toc-group"><p class="toc-topic"><a href="#s40">T5 · Windows internals</a></p><ul><li><a href="#s40">Every rule field is a projection of an internal structure</a></li><li><a href="#s41">Kernel structures you trust, user structures that can lie</a></li><li><a href="#s42">Integrity levels and UAC token types</a></li><li><a href="#s43">Process access rights are a bitmask you can read</a></li><li><a href="#s44">The rights table behind GrantedAccess</a></li><li><a href="#s45">Process creation, step by step</a></li><li><a href="#s46">Free docs, a course, or the book: pick one</a></li></ul></div><div class="toc-group"><p class="toc-topic"><a href="#s47">T6 · Win32 API</a></p><ul><li><a href="#s47">The Windows API is a set of DLLs; learn its contracts</a></li><li><a href="#s48">Load-time versus run-time linking</a></li><li><a href="#s49">DLL search order: the first hit wins</a></li><li><a href="#s50">The twelve steps, in Microsoft&#x27;s words</a></li><li><a href="#s51">Search-order hijacking in a real intrusion</a></li><li><a href="#s52">DllMain runs as a side effect of loading</a></li><li><a href="#s53">Build small programs from the official examples</a></li></ul></div><div class="toc-group"><p class="toc-topic"><a href="#s54">T7 · RE and PE analysis</a></p><ul><li><a href="#s54">Decide in minutes what a file from an alert really is</a></li><li><a href="#s55">PE layout, top to bottom</a></li><li><a href="#s56">The data directories in the optional header</a></li><li><a href="#s57">Headers and imports of a real PE32+</a></li><li><a href="#s58">Reading sections: permissions, sizes, entropy</a></li><li><a href="#s59">A YARA rule that checks the PE structure</a></li><li><a href="#s60">A ten-minute static triage checklist</a></li><li><a href="#s61">Reference, two tool intros, one classic book</a></li></ul></div></div><div class="toc-phase"><p class="toc-phase-name"><a href="#phase-2">2. Observe and detect</a></p><div class="toc-group"><p class="toc-topic"><a href="#s63">T8 · WinDbg dynamic analysis</a></p><ul><li><a href="#s63">See the state behind an event before you write the rule</a></li><li><a href="#s64">The WinDbg commands that cover triage</a></li><li><a href="#s65">Each debugger view has a telemetry twin</a></li><li><a href="#s66">Free on-ramps, from first breakpoint to kernel</a></li></ul></div><div class="toc-group"><p class="toc-topic"><a href="#s67">T9 · Purple lab workflow</a></p><ul><li><a href="#s67">Generate the behaviour, then collect your own ground truth</a></li></ul></div><div class="toc-group"><p class="toc-topic"><a href="#s68">T10 · Telemetry validation</a></p><ul><li><a href="#s68">Prove the whole chain, and learn which link broke</a></li><li><a href="#s69">Every Sysmon Event ID on one page</a></li><li><a href="#s70">Microsoft&#x27;s own warning about Event ID 10</a></li><li><a href="#s71">Sysmon configuration, and where it goes blind</a></li><li><a href="#s72">One atomic test is one procedure, not a technique</a></li><li><a href="#s73">Know the sensor, then test it in your lab</a></li></ul></div><div class="toc-group"><p class="toc-topic"><a href="#s74">T11 · Intro to DE</a></p><ul><li><a href="#s74">The core skill: behaviour to validated, documented rule</a></li><li><a href="#s75">Ten sections every rule should ship with</a></li><li><a href="#s76">Detect what costs the adversary most to change</a></li><li><a href="#s77">&quot;CurrentVersion Autorun Keys Modification&quot;</a></li><li><a href="#s78">Syntax, tests, robustness, and a template</a></li></ul></div><div class="toc-group"><p class="toc-topic"><a href="#s79">T12 · Getting a rule into SigmaHQ</a></p><ul><li><a href="#s79">Three gates between your rule and the main branch</a></li><li><a href="#s80">Your idea may already be a rule</a></li><li><a href="#s81">Every header field has a house rule</a></li><li><a href="#s82">Title and level must tell the same story</a></li><li><a href="#s83">Same logic, written the way reviewers expect</a></li><li><a href="#s84">Ten planted mistakes, then run the checks</a></li><li><a href="#s85">Four of the five test jobs, run locally</a></li><li><a href="#s86">sigma check: nine issues, and any one fails the job</a></li><li><a href="#s87">Open the PR: 14 checks run against it</a></li><li><a href="#s88">Goodlog: your rule must stay silent on clean Windows</a></li><li><a href="#s89">Regression tests prove the rule still fires</a></li><li><a href="#s90">Fill the template, and show your test evidence</a></li><li><a href="#s91">Gate 3: a maintainer edits, approves, merges</a></li><li><a href="#s92">Four edits the reviewer made before merging</a></li><li><a href="#s93">Everything the gates check is public</a></li></ul></div></div><div class="toc-phase"><p class="toc-phase-name"><a href="#phase-3">3. Windows tradecraft</a></p><div class="toc-group"><p class="toc-topic"><a href="#s95">T13 · COM and WMI</a></p><ul><li><a href="#s95">The components underneath WMI and many autostarts</a></li></ul></div><div class="toc-group"><p class="toc-topic"><a href="#s96">T14 · WMI tradecraft</a></p><ul><li><a href="#s96">From the WMI mechanism to its evidence</a></li><li><a href="#s97">The WMI filter, exactly as Mandiant published it</a></li><li><a href="#t14-task">Hands-on task: catch a backdoor that lives inside WMI</a></li></ul></div></div><div class="toc-phase"><p class="toc-phase-name"><a href="#phase-4">4. Windows kernel</a></p><div class="toc-group"><p class="toc-topic"><a href="#s99">T15 · Kernel internals and debugging</a></p><ul><li><a href="#s99">Inspect the kernel objects behind your telemetry</a></li><li><a href="#s100">Microsoft&#x27;s ETW model</a></li></ul></div></div><div class="toc-phase"><p class="toc-phase-name"><a href="#phase-5">5. Linux detection</a></p><div class="toc-group"><p class="toc-topic"><a href="#s102">T16 · Processes and permissions</a></p><ul><li><a href="#s102">/proc is your live ground truth</a></li><li><a href="#s103">Reading status and maps for one process</a></li><li><a href="#s104">Credentials, capabilities, and who ran what</a></li><li><a href="#s105">Skip what you already do well</a></li></ul></div><div class="toc-group"><p class="toc-topic"><a href="#s106">T17 · Debugging with GDB</a></p><ul><li><a href="#s106">The GDB commands an analyst actually uses</a></li><li><a href="#s107">Arguments and return address, live</a></li><li><a href="#s108">Your own analysis is telemetry too</a></li></ul></div><div class="toc-group"><p class="toc-topic"><a href="#s109">T18 · Stack and mitigations</a></p><ul><li><a href="#s109">Where the saved return address lives</a></li><li><a href="#s110">Six mitigations, checked in one minute</a></li><li><a href="#s111">Crashes and mitigation drift are what you see</a></li></ul></div></div><div class="toc-phase"><p class="toc-phase-name"><a href="#phase-6">6. Scope and plan</a></p><div class="toc-group"><ul><li><a href="#s113">Mastery is a portfolio of tested detections</a></li><li><a href="#s114">What &quot;done&quot; looks like, phase by phase</a></li><li><a href="#s115">Where every claim in this guide comes from</a></li></ul></div></div></div>
   </nav>
 
 <section class="phase" id="orientation" aria-labelledby="orientation-h"><header class="phase-head"><h2 id="orientation-h">Orientation</h2><p>How the guide is built, the roadmap at a glance, and the detection loop every topic feeds.</p></header>
@@ -537,6 +736,214 @@ regression_tests_info:
 <article class="sec" id="s95"><p class="kicker">T13 · COM AND WMI FUNDAMENTALS</p><h3>The components underneath WMI and many autostarts</h3><p><strong>In practice:</strong> explain COM activation, and inspect a WMI namespace, a provider, and an event subscription.</p><div class="grid" style="--n:2"><div><div class="card t-light"><h4>COM</h4><ul><li>Interfaces identified by IIDs, classes by CLSIDs (GUIDs)</li><li>Registered under HKCR\CLSID, a merged view of machine and per-user classes</li><li>InprocServer32 = a DLL in the client; LocalServer32 = a separate EXE</li><li>Telemetry: Sysmon 12 to 14 on CLSID keys; Sysmon 7 for the loaded server DLL</li></ul></div></div><div><div class="card t-dark"><h4>WMI</h4><ul><li>CIM repository of classes, in namespaces such as root\cimv2 and root\subscription</li><li>Providers run inside WmiPrvSE.exe</li><li>Permanent subscription = event filter + consumer + binding</li><li>Telemetry: Sysmon 19, 20, 21; children of WmiPrvSE.exe in Sysmon 1</li></ul></div></div></div><figure class="labshot"><a href="img/lab/t13-com.webp" target="_blank" rel="noopener"><img src="img/lab/t13-com.webp" alt="Terminal: a per-user InprocServer32 registry value in Sysmon 13" width="926" height="282" loading="lazy" decoding="async"></a><figcaption>Recorded Sysmon log (<a href="https://github.com/sbousseaden/EVTX-ATTACK-SAMPLES" target="_blank" rel="noopener">EVTX-ATTACK-SAMPLES</a>): a per-user InprocServer32 value for a system CLSID, the HKCU half of the merged HKCR view. Neither Hayabusa's rules nor SigmaHQ's registry rules (through Chainsaw) flagged it in this run, so it is a rule worth writing.</figcaption></figure><p class="src">Resources: <a href="https://learn.microsoft.com/en-us/windows/win32/com/component-object-model--com--portal" target="_blank" rel="noopener">MS COM</a> · <a href="https://learn.microsoft.com/en-us/windows/win32/wmisdk/wmi-start-page" target="_blank" rel="noopener">MS WMI</a> (FREE) · TrainSec System Programming 3, COM section (PAID)</p></article>
 <article class="sec" id="s96"><p class="kicker">T14 · WMI TRADECRAFT · WITH A SOURCED INCIDENT</p><h3>From the WMI mechanism to its evidence</h3><p><strong>In practice:</strong> trace WMI activity from the underlying mechanism to its detection evidence. <strong>Bring:</strong> COM, services, auditing, PowerShell, C++, ATT&amp;CK, Splunk.</p><div class="card t-dark"><p><strong>APT29 POSHSPY</strong> (Mandiant, 3 Apr 2017) persisted through a WMI permanent subscription: filter "BfeOnServiceStartTypeChange", CommandLineEventConsumer "WindowsParentalControlsMigration", bound together to run encoded PowerShell on a schedule.</p><p>Mandiant's advice: enable PowerShell logging, and enumerate WMI subscriptions fleet-wide, since legitimate ones are rare and stand out.</p></div><div class="grid" style="--n:3"><div><div class="card t-dark"><h4>Sysmon 19 / 20 / 21</h4><p>filter, consumer, binding registration</p></div></div><div><div class="card t-dark"><h4>PowerShell 4104</h4><p>decoded script content when it runs</p></div></div><div><div class="card t-dark"><h4>Repository</h4><p>OBJECTS.DATA parsed offline</p></div></div></div><figure class="labshot"><a href="img/lab/t14-wmi.webp" target="_blank" rel="noopener"><img src="img/lab/t14-wmi.webp" alt="Terminal: WMI filter, consumer and binding events from Sysmon 19, 20 and 21" width="926" height="457" loading="lazy" decoding="async"></a><figcaption>Recorded Sysmon log (<a href="https://github.com/sbousseaden/EVTX-ATTACK-SAMPLES" target="_blank" rel="noopener">EVTX-ATTACK-SAMPLES</a>): the three parts of a WMI permanent subscription, filter, consumer and binding, the same shape as POSHSPY.</figcaption></figure><p class="src">Source: Mandiant (Google Cloud blog), POSHSPY, 3 Apr 2017 · Also: ATT&amp;CK T1047, T1546.003</p></article>
 <article class="sec" id="s97"><p class="kicker">T14 · SOURCE SCREENSHOT · MANDIANT, POSHSPY (2017)</p><h3>The WMI filter, exactly as Mandiant published it</h3><div class="card t-dark"><figure><a href="img/image-97-1.webp" target="_blank" rel="noopener"><img src="img/image-97-1.webp" alt="Mandiant POSHSPY report: WMI component paragraph naming filter BfeOnServiceStartTypeChange and its WQL query on Win32_LocalTime" loading="lazy" decoding="async" width="1400" height="710"></a></figure></div><div class="grid" style="--n:2"><div><p><strong>The WQL query</strong> polls Win32_LocalTime: a schedule built from a WMI event filter.</p></div><div><p><strong>Sysmon 19</strong> records a filter's name and query; a time-based filter in root\subscription deserves a look.</p></div></div><p class="src">Source: Google Cloud blog (Mandiant), 3 Apr 2017 · Sysmon reading is ours, not the report's</p></article>
+<article class="sec" id="t14-task"><p class="kicker">T14 · HANDS-ON TASK · REAL RECORDED LOG</p>
+<svg class="sprite" aria-hidden="true" focusable="false"><defs>
+<symbol id="ic-clock" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></symbol>
+<symbol id="ic-bars" viewBox="0 0 24 24"><path d="M5 19v-5M12 19V9"/><path d="M19 19V5" opacity=".35"/></symbol>
+<symbol id="ic-file" viewBox="0 0 24 24"><path d="M7 3h7l5 5v13H7z"/><path d="M14 3v5h5M10 13h6M10 17h6"/></symbol>
+<symbol id="ic-target" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><circle cx="12" cy="12" r="1.2" fill="currentColor"/></symbol>
+<symbol id="ic-story" viewBox="0 0 24 24"><rect x="3" y="4" width="8" height="7" rx="1"/><rect x="13" y="4" width="8" height="7" rx="1"/><rect x="3" y="13" width="8" height="7" rx="1"/><rect x="13" y="13" width="8" height="7" rx="1"/></symbol>
+<symbol id="ic-timeline" viewBox="0 0 24 24"><path d="M5 4v16M9 7h10M9 12h7M9 17h10"/><circle cx="5" cy="7" r="1.8" fill="currentColor"/><circle cx="5" cy="12" r="1.8" fill="currentColor"/><circle cx="5" cy="17" r="1.8" fill="currentColor"/></symbol>
+<symbol id="ic-search" viewBox="0 0 24 24"><circle cx="11" cy="11" r="6.5"/><path d="M16 16l5 5"/></symbol>
+<symbol id="ic-code" viewBox="0 0 24 24"><path d="M9 8l-4 4 4 4M15 8l4 4-4 4M13.5 5.5l-3 13"/></symbol>
+<symbol id="ic-terminal" viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M7 10l3 2-3 2M12.5 15H17"/></symbol>
+<symbol id="ic-flask" viewBox="0 0 24 24"><path d="M9 3h6M10 3v6l-5.2 9.2A2 2 0 0 0 6.5 21h11a2 2 0 0 0 1.7-2.8L14 9V3M7.6 15h8.8"/></symbol>
+<symbol id="ic-help" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M9.6 9.4a2.5 2.5 0 1 1 3.4 2.4c-.7.3-1 .8-1 1.5v.6M12 17h.01"/></symbol>
+<symbol id="ic-bulb" viewBox="0 0 24 24"><path d="M9 18h6M10 21h4M12 3a6 6 0 0 0-3.6 10.8c.7.5 1.1 1.3 1.1 2.2h5c0-.9.4-1.7 1.1-2.2A6 6 0 0 0 12 3z"/></symbol>
+<symbol id="ic-alert" viewBox="0 0 24 24"><path d="M12 3.5l9 16H3z"/><path d="M12 10v4M12 16.8h.01"/></symbol>
+<symbol id="ic-camera" viewBox="0 0 24 24"><rect x="3" y="7" width="18" height="13" rx="2"/><path d="M8 7l1.5-3h5L16 7"/><circle cx="12" cy="13.5" r="3.5"/></symbol>
+<symbol id="ic-rss" viewBox="0 0 24 24"><circle cx="6" cy="18" r="1.6" fill="currentColor"/><path d="M5 11a8 8 0 0 1 8 8M5 5a14 14 0 0 1 14 14"/></symbol>
+<symbol id="ic-chip" viewBox="0 0 24 24"><rect x="6" y="6" width="12" height="12" rx="1.5"/><path d="M9.5 9.5h5v5h-5zM9 3v3M15 3v3M9 18v3M15 18v3M3 9h3M3 15h3M18 9h3M18 15h3"/></symbol>
+<symbol id="ic-upload" viewBox="0 0 24 24"><path d="M12 16V4M7 9l5-5 5 5M4 16v3a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-3"/></symbol>
+<symbol id="ic-play" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M10 9l5 3-5 3z"/></symbol>
+<symbol id="ic-trash" viewBox="0 0 24 24"><path d="M4 7h16M9 7V4h6v3M6.5 7l1 13h9l1-13M10 11v6M14 11v6"/></symbol>
+</defs></svg>
+
+<div class="room">
+<header class="task-bar">
+  <span class="task-no">HANDS-ON</span>
+  <h3>Catch a backdoor that lives inside WMI</h3>
+  <div class="chips"><span><svg class="ico"><use href="#ic-clock"/></svg>15 min</span><span><svg class="ico"><use href="#ic-bars"/></svg>Medium</span><span><svg class="ico"><use href="#ic-file"/></svg>Real recorded log</span></div>
+</header>
+
+<div class="task-body">
+<div class="goals">
+  <p class="label"><svg class="ico"><use href="#ic-target"/></svg>BY THE END YOU CAN</p>
+  <ul><li>Name the three objects of a WMI permanent subscription</li><li>Read Sysmon events 20, 21 and 1 and say what each field means</li><li>Read the stored script and turn what it does into hunts</li></ul>
+</div>
+
+<p>Malware that wants to survive a reboot usually leaves a file in a Run key or the Startup folder. WMI offers a quieter place: three objects stored inside Windows' own management database. Nothing new appears where you'd normally look, yet Windows runs the attacker's code on a schedule. This task follows a real sample, <strong>WMIGhost</strong>, through a log recorded while it ran.</p>
+
+<p class="label"><svg class="ico"><use href="#ic-story"/></svg>THE STORY IN FOUR PICTURES</p>
+<ol class="strip">
+<li><svg viewBox="0 0 240 160" role="img" aria-label="A desktop where the WMIGhost.exe icon is double-clicked">
+  <rect x="18" y="8" width="204" height="122" rx="7" class="s-frame"/>
+  <rect x="25" y="15" width="190" height="100" rx="3" class="s-screen"/>
+  <rect x="25" y="103" width="190" height="12" class="s-task"/><rect x="29" y="105.5" width="7" height="7" rx="1" class="s-start"/>
+  <circle cx="198" cy="109" r="1.6" class="s-tray"/><circle cx="204" cy="109" r="1.6" class="s-tray"/><circle cx="210" cy="109" r="1.6" class="s-tray"/>
+  <path d="M104 130 h32 l6 14 h-44 z" class="s-frame"/><path d="M88 146 h64" class="s-stroke"/>
+  <g class="s-dimicon"><path d="M36 24 h9 l4 4 v13 h-13 z"/><path d="M36 52 h9 l4 4 v13 h-13 z"/><path d="M36 80 h9 l4 4 v13 h-13 z" opacity=".6"/></g>
+  <rect x="88" y="24" width="60" height="70" rx="3" class="s-select"/>
+  <path d="M104 31 h20 l9 9 v33 h-29 z" class="s-exe"/><path d="M124 31 v9 h9" class="s-exe-l"/>
+  <rect x="108" y="50" width="21" height="12" rx="2" class="s-exe-tag"/><text x="118.5" y="59" class="s-exe-t" text-anchor="middle">EXE</text>
+  <text x="118" y="86" class="s-label" text-anchor="middle">WMIGhost.exe</text>
+  <circle cx="133" cy="48" r="7" class="s-ripple"/><circle cx="133" cy="48" r="12" class="s-ripple s-ripple2"/>
+  <path d="M133 48 l0 19 l4.5 -4.5 l3.5 7.5 l3 -1.5 l-3.5 -7 h6.5 z" class="s-cursor"/>
+  <g transform="translate(162,22)"><rect width="46" height="17" rx="8.5" class="s-pill-red"/><path d="M9 4.5 l4.5 1.8 v3.2 c0 2.6 -1.9 4.3 -4.5 5.2 c-2.6 -0.9 -4.5 -2.6 -4.5 -5.2 v-3.2 z" class="s-shield"/><text x="29" y="12" class="s-pill-t" text-anchor="middle">HIGH</text></g>
+</svg><p class="step">1 · 18:11:54.058</p><h4>The dropper runs</h4><p>WMIGhost.exe starts from the Desktop with High integrity.</p></li>
+
+<li><svg viewBox="0 0 240 160" role="img" aria-label="WMIGhost writes a filter, a binding and a script consumer into the WMI repository">
+  <path d="M16 70 h12 l6 6 v20 h-18 z" class="s-exe"/><text x="25" y="108" class="s-label" text-anchor="middle">WMIGhost</text>
+  <path d="M38 84 H66" class="s-flow"/><path d="M61 79 l6 5 -6 5" class="s-head"/>
+  <ellipse cx="104" cy="36" rx="34" ry="10" class="s-db-top"/>
+  <path d="M70 36 V112 A34 10 0 0 0 138 112 V36" class="s-db"/>
+  <path d="M70 61 A34 10 0 0 0 138 61 M70 86 A34 10 0 0 0 138 86" class="s-db-band"/>
+  <text x="104" y="76" class="s-db-t" text-anchor="middle">WMI</text>
+  <text x="104" y="138" class="s-cap" text-anchor="middle">root\subscription</text>
+  <path d="M138 44 C148 44 148 30 157 30 M138 74 H157 M138 104 C148 104 148 118 157 118" class="s-link-l"/>
+  <g transform="translate(157,18)"><rect width="78" height="25" rx="4" class="s-card"/><circle cx="13" cy="12.5" r="7" class="s-clock"/><path d="M13 8.5 v4 l3 2" class="s-clock"/><text x="25" y="16.5" class="s-card-t">Filter</text></g>
+  <g transform="translate(157,62)"><rect width="78" height="25" rx="4" class="s-card"/><path d="M6.5 12.5 h4 M10 9.5 h-1.5 a3 3 0 0 0 0 6 h1.5 M14 9.5 h1.5 a3 3 0 0 1 0 6 h-1.5 M11 12.5 h3" class="s-chain"/><text x="25" y="16.5" class="s-card-t">Binding</text></g>
+  <g transform="translate(157,106)"><rect width="78" height="25" rx="4" class="s-card-red"/><path d="M7 7 h9 a2 2 0 0 1 2 2 v9 h-9 a2 2 0 0 1 -2 -2 z" class="s-scroll"/><text x="12.5" y="15.5" class="s-js" text-anchor="middle">JS</text><text x="25" y="16.5" class="s-card-t">Consumer</text></g>
+</svg><p class="step">2 · +0.12 s</p><h4>It writes into WMI</h4><p>A filter, a script consumer and a binding, all named ProbeScriptFint.</p></li>
+
+<li><svg viewBox="0 0 240 160" role="img" aria-label="svchost.exe starts scrcons.exe as SYSTEM, which reaches out to blog RSS feeds">
+  <rect x="14" y="12" width="128" height="36" rx="5" class="s-proc"/>
+  <g transform="translate(30,30)"><circle r="8" class="s-gear"/><circle r="3" class="s-gear-hole"/></g>
+  <text x="46" y="28" class="s-pname">svchost.exe</text><text x="46" y="41" class="s-label">-k DcomLaunch</text>
+  <path d="M60 48 V88" class="s-flow"/><path d="M55 82 l5 6 5 -6" class="s-head"/>
+  <g transform="translate(70,58)"><rect width="38" height="17" rx="8.5" class="s-pill"/><text x="19" y="12" class="s-pill-dark" text-anchor="middle">+6 s</text></g>
+  <rect x="14" y="92" width="128" height="40" rx="5" class="s-proc-red"/>
+  <g transform="translate(22,102)"><path d="M2 0 h13 a3 3 0 0 1 3 3 v14 h-13 a3 3 0 0 1 -3 -3 z" class="s-scroll"/><text x="9.5" y="12.5" class="s-js" text-anchor="middle">JS</text></g>
+  <text x="48" y="110" class="s-pname">scrcons.exe</text><text x="48" y="124" class="s-label">runs the JScript</text>
+  <g transform="translate(78,137)"><rect width="60" height="17" rx="8.5" class="s-pill-paper"/><path d="M11 3.5 l4 1.6 v3.2 c0 2.4 -1.7 4.1 -4 5 c-2.3 -0.9 -4 -2.6 -4 -5 v-3.2 z" class="s-shield-dark"/><text x="37" y="12" class="s-pill-dark" text-anchor="middle">SYSTEM</text></g>
+  <path d="M142 112 C170 112 168 70 186 70" class="s-net"/>
+  <path d="M176 70 a14 14 0 0 1 27 -4 a10 10 0 0 1 14 9 a9 9 0 0 1 -3 17 h-35 a11 11 0 0 1 -3 -22 z" class="s-cloud"/>
+  <g transform="translate(187,66)"><circle cx="2" cy="12" r="1.6" class="s-rss-dot"/><path d="M1 6 a7 7 0 0 1 7 7 M1 1.5 a11.5 11.5 0 0 1 11.5 11.5" class="s-rss"/></g>
+  <text x="196" y="110" class="s-label" text-anchor="middle">blog RSS feeds</text>
+</svg><p class="step">3 · +5.8 s</p><h4>Windows runs the script</h4><p>scrcons.exe starts as SYSTEM, runs the JScript and contacts blog feeds.</p></li>
+
+<li><svg viewBox="0 0 240 160" role="img" aria-label="After a reboot, Run keys and the Startup folder are clean but the WMI repository still holds the backdoor">
+  <circle cx="48" cy="62" r="30" class="s-ring"/>
+  <path d="M66 46 A24 24 0 1 0 72 64" class="s-restart"/><path d="M60 40 l8 6 -9 4" class="s-restart"/>
+  <path d="M48 50 V62 M41 53 A11 11 0 1 0 55 53" class="s-power"/>
+  <text x="48" y="112" class="s-label" text-anchor="middle">reboot</text>
+  <g transform="translate(96,20)">
+    <rect width="132" height="118" rx="6" class="s-panel"/>
+    <text x="12" y="20" class="s-head-t">WHERE YOU'D LOOK</text>
+    <g transform="translate(12,32)"><rect width="108" height="22" rx="3" class="s-row"/><text x="8" y="15" class="s-row-t">Run keys</text><path d="M91 11 l3.5 3.5 l6.5 -7" class="s-ok"/></g>
+    <g transform="translate(12,58)"><rect width="108" height="22" rx="3" class="s-row"/><text x="8" y="15" class="s-row-t">Startup folder</text><path d="M91 11 l3.5 3.5 l6.5 -7" class="s-ok"/></g>
+    <g transform="translate(12,84)"><rect width="108" height="22" rx="3" class="s-row-red"/><text x="8" y="15" class="s-row-t">WMI repository</text><circle cx="96" cy="11" r="5" class="s-hit"/></g>
+  </g>
+</svg><p class="step">4 · after a reboot</p><h4>It is still there</h4><p>Run keys and Startup are clean. The script waits in the WMI repository, in OBJECTS.DATA.</p></li>
+</ol>
+
+<p class="label"><svg class="ico"><use href="#ic-timeline"/></svg>WHAT THE LOG RECORDED</p>
+<ol class="tl">
+  <li><span class="tl-t">18:11:54.058</span><span class="tl-id">Sysmon 1</span><span>WMIGhost.exe starts, parent explorer.exe</span></li>
+  <li><span class="tl-t">18:11:54.178</span><span class="tl-id hot">Sysmon 20</span><span>Script consumer ProbeScriptFint written</span></li>
+  <li><span class="tl-t">18:11:54.198</span><span class="tl-id hot">Sysmon 21</span><span>Consumer bound to filter ProbeScriptFint</span></li>
+  <li><span class="tl-t">18:11:59.996</span><span class="tl-id">Sysmon 1</span><span>scrcons.exe starts as SYSTEM</span></li>
+</ol>
+<figure class="labshot"><a href="img/lab/t14-wmighost-log.webp" target="_blank" rel="noopener"><img src="img/lab/t14-wmighost-log.webp" alt="Terminal: the four records of the WMIGhost log, with Sysmon 1, 20, 21 and 1 and their key fields" width="926" height="594" loading="lazy" decoding="async"></a><figcaption><svg class="ico"><use href="#ic-camera"/></svg>Lab run: the whole log, four records, printed with the fields an analyst reads first. Red marks the values this task is about.</figcaption></figure>
+
+<p class="label"><svg class="ico"><use href="#ic-search"/></svg>READ THE EVIDENCE · THREE KEY EVENTS, FIELD BY FIELD</p>
+<div class="evgrid">
+<figure class="ev">
+  <div class="ev-title"><span>Microsoft-Windows-Sysmon/Operational</span><strong>Event 20 · WmiConsumerEvent</strong></div>
+  <dl>
+    <dt>UtcTime</dt><dd>2019-04-03 18:11:54.178</dd>
+    <dt>Operation</dt><dd>Modified</dd>
+    <dt>User</dt><dd>PC04\IEUser</dd>
+    <dt>Name</dt><dd><mark>"ProbeScriptFint"</mark><i>1</i></dd>
+    <dt>Type</dt><dd><mark>Script</mark><i>2</i></dd>
+    <dt>Destination</dt><dd><mark>var sXmlUrl="hxxp://kumardeep[.]sosblogs[.]com/…</mark><i>3</i></dd>
+  </dl>
+</figure>
+<div class="notes">
+  <p><i>1</i> <strong>Name</strong> is what you search for later, in the binding and on the host.</p>
+  <p><i>2</i> <strong>Type Script</strong> means an ActiveScriptEventConsumer, so the code will run inside scrcons.exe. <strong>Command Line</strong> would mean a process started by WmiPrvSE.exe.</p>
+  <p><i>3</i> <strong>Destination</strong> holds the whole script, 211 statements here. The next section reads it.</p>
+</div>
+<figure class="ev">
+  <div class="ev-title"><span>Microsoft-Windows-Sysmon/Operational</span><strong>Event 21 · WmiBindingEvent</strong></div>
+  <dl>
+    <dt>UtcTime</dt><dd>2019-04-03 18:11:54.198</dd>
+    <dt>Operation</dt><dd>Modified</dd>
+    <dt>Consumer</dt><dd><mark>\\.\root\subscription:ActiveScriptEventConsumer.Name="ProbeScriptFint"</mark><i>4</i></dd>
+    <dt>Filter</dt><dd><mark>\\.\root\subscription:__EventFilter.Name="ProbeScriptFint"</mark><i>5</i></dd>
+  </dl>
+</figure>
+<div class="notes">
+  <p><i>4</i> The binding names the consumer's <strong>class</strong>, so this one event already tells you it is a script consumer.</p>
+  <p><i>5</i> It also names the filter. This capture has <strong>no Sysmon 19</strong>, yet event 21 proves the filter exists.</p>
+</div>
+<figure class="ev">
+  <div class="ev-title"><span>Microsoft-Windows-Sysmon/Operational</span><strong>Event 1 · Process Create</strong></div>
+  <dl>
+    <dt>UtcTime</dt><dd>2019-04-03 18:11:59.996</dd>
+    <dt>Image</dt><dd><mark>C:\Windows\System32\wbem\scrcons.exe</mark><i>6</i></dd>
+    <dt>CommandLine</dt><dd>C:\Windows\system32\wbem\scrcons.exe -Embedding</dd>
+    <dt>User</dt><dd><mark>NT AUTHORITY\SYSTEM</mark><i>7</i></dd>
+    <dt>ParentImage</dt><dd>C:\Windows\System32\svchost.exe</dd>
+    <dt>ParentCommandLine</dt><dd><mark>svchost.exe -k DcomLaunch</mark><i>8</i></dd>
+  </dl>
+</figure>
+<div class="notes">
+  <p><i>6</i> <strong>scrcons.exe</strong> is the WMI scripting consumer host. Most machines rarely run it, so any start is worth a look.</p>
+  <p><i>7</i> A user at High integrity planted it; it now runs as <strong>SYSTEM</strong>, on every trigger, for as long as the binding exists.</p>
+  <p><i>8</i> <strong>-Embedding</strong> and the DcomLaunch parent mean COM started it on request. Nobody typed this command.</p>
+</div>
+</div>
+
+<p class="label"><svg class="ico"><use href="#ic-code"/></svg>INSIDE THE PAYLOAD · WHAT THE STORED SCRIPT DOES</p>
+<figure class="labshot"><a href="img/lab/t14-wmighost-script.webp" target="_blank" rel="noopener"><img src="img/lab/t14-wmighost-script.webp" alt="Terminal: key lines of the WMIGhost JScript pulled from the Sysmon 20 Destination field" width="926" height="270" loading="lazy" decoding="async"></a><figcaption><svg class="ico"><use href="#ic-camera"/></svg>Lab run: the script pulled out of event 20, one statement per line, links defanged. <code>--key</code> keeps the statements that show its behaviour.</figcaption></figure>
+<ol class="behav">
+  <li><svg class="ico-lg"><use href="#ic-rss"/></svg><div><h4>Finds its server in blog feeds</h4><p>Line 1. It reads three blog RSS feeds and decodes a URL hidden between @ signs in a post title. On the wire it looks like normal blog traffic.</p><p class="att">T1102.001 Dead Drop Resolver</p></div></li>
+  <li><svg class="ico-lg"><use href="#ic-chip"/></svg><div><h4>Fingerprints the host through WMI</h4><p>Lines 39 and 47. It asks WMI for the OS name, host name and MAC address.</p><p class="att">T1082 · T1016</p></div></li>
+  <li><svg class="ico-lg"><use href="#ic-upload"/></svg><div><h4>Posts them to the server</h4><p>Line 54. hostname, ostype, macaddr and owner go out in a form post with an old Firefox 3.5 User-Agent.</p><p class="att">T1071.001 Web Protocols</p></div></li>
+  <li><svg class="ico-lg"><use href="#ic-play"/></svg><div><h4>Runs whatever comes back</h4><p>Lines 152 and 165. Commands arrive XOR-encoded inside a &lt;div&gt;, get decoded and go straight to eval().</p><p class="att">T1059.007 JavaScript</p></div></li>
+  <li><svg class="ico-lg"><use href="#ic-trash"/></svg><div><h4>Waits, then cleans up</h4><p>Lines 189 and 60. It checks in every 10 seconds, then kills every scrcons.exe, so the process may be gone before you look.</p><p class="att">Rely on the Sysmon 1 record</p></div></li>
+</ol>
+
+<div class="callout tip"><p class="label"><svg class="ico"><use href="#ic-bulb"/></svg>TIP</p><p>The payload gives you network hunts too: a process running as SYSTEM that posts form data with a <code>Firefox/3.5</code> User-Agent stands out in proxy logs. And many Windows hosts have one subscription of their own, <code>SCM Event Log Filter</code> bound to <code>SCM Event Log Consumer</code>: list what's normal across your fleet, then alert on anything new.</p></div>
+
+<p class="label"><svg class="ico"><use href="#ic-terminal"/></svg>HUNT IT YOURSELF</p>
+<figure class="labshot"><a href="img/lab/t14-wmighost-sigma.webp" target="_blank" rel="noopener"><img src="img/lab/t14-wmighost-sigma.webp" alt="Terminal: the SigmaHQ WMI Event Subscription rule, and the two records in the log that its selection matches" width="926" height="695" loading="lazy" decoding="async"></a><figcaption><svg class="ico"><use href="#ic-camera"/></svg>Lab run: SigmaHQ's <strong>WMI Event Subscription</strong> rule selects Event IDs 19, 20 and 21. Keeping only those IDs leaves two records, so the rule fires twice on this log.</figcaption></figure>
+
+<div class="term"><div class="term-bar"><span></span><span></span><span></span><b>PowerShell · on the suspect host</b></div>
+<pre><code><span class="c-g">PS&gt;</span> Get-CimInstance -Namespace root/subscription -ClassName __FilterToConsumerBinding |
+      Select-Object Filter, Consumer
+
+<span class="c-d">Filter                                    Consumer
+------                                    --------</span>
+__EventFilter (Name = "SCM Event Log …")  NTEventLogEventConsumer (Name = "SCM Event Log …")
+<span class="c-r">__EventFilter (Name = "ProbeScriptFint")  ActiveScriptEventConsumer (Name = "ProbeScriptFint")</span></code></pre></div>
+<p class="note">Output rebuilt from the names in the recorded log, to show what a hit looks like. The second row is the backdoor.</p>
+
+<div class="term"><div class="term-bar"><span></span><span></span><span></span><b>Splunk · across the fleet</b></div>
+<pre><code><span class="c-b">index</span>=sysmon <span class="c-b">EventCode</span>=1 <span class="c-b">Image</span>="*\\scrcons.exe"
+| <span class="c-o">stats</span> count <span class="c-o">by</span> host, ParentImage, User</code></pre>
+<div class="results"><table><thead><tr><th>host</th><th>ParentImage</th><th>User</th><th>count</th></tr></thead><tbody><tr><td>PC04.example.corp</td><td>C:\Windows\System32\svchost.exe</td><td>NT AUTHORITY\SYSTEM</td><td>1</td></tr></tbody></table></div></div>
+<p class="note">Result is the log's one scrcons.exe record, shown as Splunk would count it.</p>
+
+<div class="callout warn"><p class="label"><svg class="ico"><use href="#ic-alert"/></svg>WATCH OUT</p><p>Sysmon writes events 19 to 21 only when your config has a <code>WmiEvent</code> section. Check the config before you trust an empty search.</p></div>
+
+<div class="trylab"><svg class="ico-lg"><use href="#ic-flask"/></svg><div><p class="label">TRY IT IN YOUR LAB</p><p>In an isolated VM with Sysmon logging WMI events, run Atomic Red Team <strong>T1546.003</strong> test 2, <em>Persistence via WMI Event Subscription - ActiveScriptEventConsumer</em>. Then run the hunts above and check you see 19, 20, 21 and a scrcons.exe start. Finish with the test's cleanup command.</p></div></div>
+
+<div class="quiz">
+  <div class="quiz-head"><p class="label"><svg class="ico"><use href="#ic-help"/></svg>ANSWER THE QUESTIONS BELOW</p><p class="score" aria-live="polite">0 / 6 correct</p></div>
+  <div class="q" data-a="probescriptfint"><p>What name did WMIGhost give its consumer?</p><div class="qa"><input aria-label="Answer" placeholder="Answer format: ***************" autocomplete="off"><button type="button">Check</button><span class="res" aria-live="polite"></span></div><details><summary>Hint</summary><p>Look at the Name field in event 20.</p></details></div>
+  <div class="q" data-a="scrcons.exe|scrcons"><p>Which process ran the attacker's script as SYSTEM?</p><div class="qa"><input aria-label="Answer" placeholder="Answer format: *******.exe" autocomplete="off"><button type="button">Check</button><span class="res" aria-live="polite"></span></div><details><summary>Hint</summary><p>Type Script runs in the WMI scripting consumer host.</p></details></div>
+  <div class="q" data-a="dcomlaunch"><p>scrcons.exe's parent was svchost.exe -k ________. Which service group?</p><div class="qa"><input aria-label="Answer" placeholder="Answer format: **********" autocomplete="off"><button type="button">Check</button><span class="res" aria-live="polite"></span></div><details><summary>Hint</summary><p>Read ParentCommandLine in the last event.</p></details></div>
+  <div class="q" data-a="6|5.8|5"><p>About how many seconds passed between the binding and the script running?</p><div class="qa"><input aria-label="Answer" placeholder="Answer format: *" autocomplete="off" inputmode="decimal"><button type="button">Check</button><span class="res" aria-live="polite"></span></div><details><summary>Hint</summary><p>Compare the UtcTime of event 21 with the last Sysmon 1.</p></details></div>
+  <div class="q" data-a="10"><p>How many seconds does the script wait between check-ins?</p><div class="qa"><input aria-label="Answer" placeholder="Answer format: **" autocomplete="off" inputmode="numeric"><button type="button">Check</button><span class="res" aria-live="polite"></span></div><details><summary>Hint</summary><p>Line 189 of the script: WScript.Sleep takes milliseconds.</p></details></div>
+  <div class="q" data-a="19"><p>Which Sysmon Event ID is missing from this capture?</p><div class="qa"><input aria-label="Answer" placeholder="Answer format: **" autocomplete="off" inputmode="numeric"><button type="button">Check</button><span class="res" aria-live="polite"></span></div><details><summary>Hint</summary><p>The three subscription events are 19, 20 and 21.</p></details></div>
+</div>
+
+<p class="src">Log: EVTX-ATTACK-SAMPLES, Persistence/wmighost_sysmon_20_21_1.evtx, parsed with python-evtx for this guide · Rule: SigmaHQ sysmon_wmi_event_subscription.yml · Lab test: Atomic Red Team T1546.003 · Pictures and screenshots made for this guide</p>
+</div>
+</div>
+</article>
 <p class="back"><a href="#contents">Back to contents</a></p></section>
 <section class="phase" id="phase-4" aria-labelledby="phase-4-h"><header class="phase-head"><p class="kicker">Phase 4 of 6</p><h2 id="phase-4-h">Windows kernel</h2><p>Connect kernel behaviour to the telemetry detections rely on. Kernel debugging is optional depth; use it when labs expose gaps.</p></header>
 <article class="sec" id="s99"><p class="kicker">T15 · KERNEL INTERNALS AND DEBUGGING · OPTIONAL DEPTH</p><h3>Inspect the kernel objects behind your telemetry</h3><p><strong>In practice:</strong> attach to a lab kernel, inspect its state, and explain the objects and execution context relevant to your telemetry. Focus on objects, memory, IRQL and synchronisation; a driver-development course is not required.</p><ol class="flow" style="--n:4"><li><div class="card t-light"><h4><a href="https://p.ost2.fyi/courses/course-v1:OpenSecurityTraining2%2BDbg2011_WinDbg2%2B2021_v1/about" target="_blank" rel="noopener">Dbg2011</a></h4><p>Intermediate WinDbg, first kernel debugging · FREE</p></div></li><li><div class="card t-light"><h4><a href="https://p.ost2.fyi/courses/course-v1:OpenSecurityTraining2%2BDbg3011_WinDbg3%2B2023_v1/about" target="_blank" rel="noopener">Dbg3011</a></h4><p>Advanced WinDbg; the two-VM setup · FREE</p></div></li><li><div class="card t-light"><h4><a href="https://p.ost2.fyi/courses/course-v1:OpenSecurityTraining2%2BArch2821_Windows_Kernel_Internals_2%2B2023_v1/about" target="_blank" rel="noopener">Arch2821</a></h4><p>Windows Kernel Internals 2 · FREE</p></div></li><li><div class="card t-light"><h4>Windows Internals</h4><p>Parts 1 and 2, focused chapters · BOOK</p></div></li></ol><div class="card t-dark"><p><strong>For telemetry:</strong> security products register documented kernel callbacks, such as PsSetCreateProcessNotifyRoutineEx for process creation and ObRegisterCallbacks for handle operations. Kernel debugging lets you see those objects and contexts directly.</p></div><p class="src">Roadmap-level summary · Callback names: Microsoft Learn WDK reference</p></article>
@@ -739,6 +1146,24 @@ __fprintf_chk  __memset_chk  __printf_chk  <span class="c-b">__stack_chk_f
   menus.forEach(m => m.addEventListener('toggle', () => { if (m.open) menus.forEach(o => { if (o !== m) o.open = false; }); }));
   document.addEventListener('click', e => menus.forEach(m => { if (!m.contains(e.target)) m.open = false; }));
   document.addEventListener('keydown', e => { if (e.key === 'Escape') menus.forEach(m => { m.open = false; }); });
+})();
+</script>
+<script>
+(() => {
+  const qs = [...document.querySelectorAll('.room .q')], score = document.querySelector('.room .score');
+  qs.forEach(q => {
+    const inp = q.querySelector('input'), res = q.querySelector('.res'), ok = q.dataset.a.split('|');
+    const check = () => {
+      const v = inp.value.trim().toLowerCase().replace(/^["']|["']$/g, '').replace(/^(\d+(?:\.\d+)?)\s*(?:s|sec|secs|seconds)$/, '$1');
+      if (!v) return;
+      const good = ok.includes(v);
+      q.classList.toggle('ok', good); q.classList.toggle('no', !good);
+      res.textContent = good ? 'Correct' : 'Not quite, try again';
+      score.textContent = qs.filter(x => x.classList.contains('ok')).length + ' / ' + qs.length + ' correct';
+    };
+    q.querySelector('button').addEventListener('click', check);
+    inp.addEventListener('keydown', e => { if (e.key === 'Enter') check(); });
+  });
 })();
 </script>
 </body>
