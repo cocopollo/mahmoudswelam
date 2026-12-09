@@ -168,6 +168,10 @@
   .watch + main .intro { padding-top:2.4rem; }
   @media (max-width:720px) { .watch { height:clamp(220px, 40vh, 360px); } }
 
+  /* Hands-on banner: a hunter runs through the grass and cuts through the attackers hiding in it */
+  .hunt { position:relative; height:clamp(180px, 30vw, 320px); background:#d8402f; overflow:hidden; border-bottom:1px solid var(--rule); }
+  .hunt canvas { position:absolute; inset:0; width:100%; height:100%; display:block; }
+
   /* Hands-on task: a story strip, annotated events, hunt output and an answer box per question */
   .room { border:1px solid var(--rule); margin:1rem 0 2rem; background:#070707; }
   .task-bar { display:flex; flex-wrap:wrap; align-items:center; gap:.6rem 1rem; padding:1rem 1.2rem; background:var(--panel); border-bottom:1px solid var(--rule); border-left:4px solid #d8402f; }
@@ -843,6 +847,7 @@ regression_tests_info:
 </defs></svg>
 
 <div class="room">
+<div class="hunt" aria-hidden="true"><canvas id="hunt"></canvas></div>
 <header class="task-bar">
   <span class="task-no">HANDS-ON</span>
   <h3>Catch a backdoor that lives inside WMI</h3>
@@ -1220,6 +1225,211 @@ __fprintf_chk  __memset_chk  __printf_chk  <span class="c-b">__stack_chk_f
     if (box.getBoundingClientRect().bottom > 0) { boil = Math.floor(t * 8) / 8; draw(t); }
     requestAnimationFrame(frame);
   })();
+})();
+</script>
+<script>
+(() => {
+  // The hunt: a hunter runs through tall grass under a red sky, finds the attackers hiding in it
+  // and cuts through them in one dash. Drawn for this guide, in the same ink as the opening image.
+  const cv = document.getElementById('hunt'); if (!cv) return;
+  const box = cv.parentNode, x = cv.getContext('2d');
+  const RED = '#d8402f', FLASH = '#ee6b57', SUN = '#dd4b37', FAR = '#8c2416', DEEP = '#b2311f', PAPER = '#f2f2ee', INK = '#000';
+  const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const DPR = Math.min(devicePixelRatio || 1, 2);
+  const LOOP = 10, STILL = 4.8, CUT = 5.3;   // seconds per loop; the frame shown when motion is off; when the cut lands
+  const lerp = (a, b, t) => a + (b - a) * t, clamp = (v, a, b) => Math.max(a, Math.min(b, v));
+  const ease = t => (t = clamp(t, 0, 1), t * t * (3 - 2 * t));
+  const rnd = (i, s) => { const v = Math.sin(i * 127.1 + s * 311.7) * 43758.5453; return v - Math.floor(v); };
+  let W = 0, H = 0, GY = 0, F = 0, V = 0, R0 = 0, DASH = 0, EN = [], boil = 0;
+  const n2 = (px, py, s) => Math.sin(px * 0.045 + py * 0.031 + boil * 2.1 + s) * 0.6 + Math.sin(px * 0.11 - py * 0.07 + boil * 3.3 + s * 1.7) * 0.4;
+
+  // camera pace through the loop (1 = running); the tables turn pace into distance travelled
+  const cam = t => t < 3 ? 1 : t < 3.7 ? 1 - ease((t - 3) / 0.7) : t < 6 ? 0 : t < 6.6 ? 1.4 * ease((t - 6) / 0.6) : t < 7.4 ? 1.4 : t < 8 ? lerp(1.4, 1, ease((t - 7.4) / 0.6)) : 1;
+  const STEPS = 1000, CAM = [0], LEG = [0];
+  for (let i = 1; i <= STEPS; i++) { const t = (i - 0.5) / STEPS * LOOP, dt = LOOP / STEPS; CAM.push(CAM[i - 1] + cam(t) * dt); LEG.push(LEG[i - 1] + Math.min(1, cam(t)) * dt); }
+  const table = (A, t) => { const c = Math.floor(t / LOOP), u = (t - c * LOOP) / LOOP * STEPS, i = Math.min(STEPS - 1, Math.floor(u)); return c * A[STEPS] + lerp(A[i], A[i + 1], u - i); };
+
+  // the hunter's poses as joint angles, measured from straight down, forward positive
+  const flex = p => 0.3 + 1.15 * Math.pow(Math.max(0, Math.cos(p + 0.35)), 1.4);
+  const RUN = p => ({ lean: 0.42, hip: 0.5 + 0.018 * Math.sin(2 * p), ta: 0.12 + 0.62 * Math.sin(p), ka: flex(p), tb: 0.12 - 0.62 * Math.sin(p), kb: flex(p + Math.PI), fa: 0.1 - 0.6 * Math.sin(p), fe: 1.5, sa: -0.55 + 0.08 * Math.sin(p), se: -0.15, bl: -1.85 });
+  const STANCE = { lean: 0.62, hip: 0.41, ta: 0.95, ka: 1.1, tb: -0.7, kb: 0.25, fa: -0.45, fe: 0.7, sa: -0.3, se: 0.2, bl: -1.35 };
+  const LUNGE = { lean: 1.05, hip: 0.38, ta: 1.2, ka: 0.6, tb: -1.0, kb: 0.4, fa: -0.8, fe: 0.3, sa: 1.45, se: 0.05, bl: 1.6 };
+  const FOLLOW = { lean: 0.75, hip: 0.35, ta: 1.05, ka: 1.15, tb: -0.95, kb: 0.25, fa: 0.6, fe: 0.4, sa: -1.55, se: -0.05, bl: -1.62 };
+  const mix = (A, B, k) => { const o = {}; for (const key in A) o[key] = lerp(A[key], B[key], k); return o; };
+
+  function state(tl, tAbs) {
+    const p = table(LEG, tAbs) * Math.PI * 2 / 0.62;
+    let pose = RUN(p), rx = R0, flow = 1, smear = 0, k;
+    if (tl >= 3.35 && tl < 4.1) { k = ease((tl - 3.35) / 0.5); pose = mix(RUN(p), STANCE, k); flow = lerp(1, 0.45, k); }
+    else if (tl >= 4.1 && tl < 4.35) { k = (tl - 4.1) / 0.25; pose = LUNGE; rx = lerp(R0, DASH, 1 - (1 - k) * (1 - k)); flow = 1.6; smear = 1; }
+    else if (tl >= 4.35 && tl < 6.6) {
+      rx = DASH; pose = tl < 5.9 ? FOLLOW : mix(FOLLOW, RUN(p), ease((tl - 5.9) / 0.7));
+      flow = tl < 4.9 ? lerp(-0.7, 0.3, ease((tl - 4.35) / 0.55)) : tl < 5.9 ? 0.3 : lerp(0.3, 1, ease((tl - 5.9) / 0.7));
+    }
+    if (tl >= 6.1) rx = lerp(DASH, R0, ease((tl - 6.1) / 1.9));
+    return { pose, rx, flow, smear };
+  }
+
+  // a closed shape with soft corners, its outline boiling slightly like the pen lines elsewhere
+  function blob(pts, jit) {
+    const q = pts.map(([px, py], i) => [px + n2(px * F, py * F, i) * jit, py + n2(py * F, px * F, i + 3) * jit]);
+    const m = (a, b) => [(a[0] + b[0]) / 2, (a[1] + b[1]) / 2];
+    x.beginPath(); x.moveTo(...m(q[q.length - 1], q[0]));
+    q.forEach((p, i) => { const e = m(p, q[(i + 1) % q.length]); x.quadraticCurveTo(p[0], p[1], e[0], e[1]); });
+    x.closePath(); x.fill();
+  }
+  const line = (a, b, w) => { x.lineWidth = w; x.beginPath(); x.moveTo(...a); x.lineTo(...b); x.stroke(); };
+
+  function hunter(X0, t, P, flow) {
+    x.save(); x.translate(X0, GY); x.scale(F, F);
+    const jit = 0.9 / F, f = flow, af = Math.min(1, Math.abs(f));
+    const at = (p, a, L) => [p[0] + Math.sin(a) * L, p[1] + Math.cos(a) * L];
+    const hip = [0, -P.hip], sh = [Math.sin(P.lean) * 0.32, -P.hip - Math.cos(P.lean) * 0.32];
+    const nf = [Math.cos(P.lean), Math.sin(P.lean)], up = [Math.sin(P.lean), -Math.cos(P.lean)];
+    const off = (p, n, d) => [p[0] + n[0] * d, p[1] + n[1] * d];
+    const kA = at(hip, P.ta, 0.27), fA = at(kA, P.ta - P.ka, 0.27), kB = at(hip, P.tb, 0.27), fB = at(kB, P.tb - P.kb, 0.27);
+    const eF = at(sh, P.fa, 0.17), hF = at(eF, P.fa + P.fe, 0.16), eS = at(sh, P.sa, 0.17), hS = at(eS, P.sa + P.se, 0.16);
+    x.strokeStyle = INK; x.fillStyle = INK; x.lineCap = 'round'; x.lineJoin = 'round';
+    line(hip, kB, 0.085); line(kB, fB, 0.065);                 // far leg
+    line(sh, eF, 0.055); line(eF, hF, 0.045);                     // far arm
+    // the long coat, its tail streaming back while running and swinging forward when he stops dead
+    const w1 = Math.sin(t * 13) * 0.03 * af, w2 = Math.sin(t * 13 - 1.3) * 0.045 * af, B = off(hip, nf, -0.065);
+    blob([off(sh, nf, -0.065), off([(sh[0] + hip[0]) / 2, (sh[1] + hip[1]) / 2], nf, -0.085), B,
+      [B[0] - 0.1 - 0.16 * f, B[1] + 0.1 + 0.06 * (1 - af) + w1], [B[0] - 0.05 - 0.22 * f, B[1] + 0.23 - 0.07 * af + w2],
+      [hip[0] + 0.03 - 0.1 * f, hip[1] + 0.27], [hip[0] + 0.1 + 0.04 * Math.max(0, -f), hip[1] + 0.2], off(hip, nf, 0.075), off(sh, nf, 0.06)], jit);
+    line(hip, sh, 0.15);                                        // body
+    // scarf: two tails from the neck
+    const nk = off(off(sh, up, 0.02), nf, -0.02);
+    [[0, 1], [1.7, 0.8]].forEach(([ph, len]) => {
+      let prev = nk;
+      for (let k = 1; k <= 7; k++) {
+        const p = [nk[0] - k * 0.055 * len * f, nk[1] + k * 0.014 * (1.3 - af) + k * 0.004 + Math.sin(t * 11 - k * 0.9 + ph) * 0.011 * k * af];
+        line(prev, p, 0.05 * (1 - k / 9)); prev = p;
+      }
+    });
+    // hood, and one pale eye under it
+    const hc = off(off(sh, up, 0.1), nf, 0.035), rot = P.lean * 0.45;
+    const R = ([u, v]) => [hc[0] + u * Math.cos(rot) - v * Math.sin(rot), hc[1] + u * Math.sin(rot) + v * Math.cos(rot)];
+    blob([[0.065, -0.06], [-0.005, -0.1], [-0.13 - 0.04 * f, -0.06 + 0.02 * Math.sin(t * 13)], [-0.08, 0.035], [-0.01, 0.065], [0.055, 0.045], [0.08, -0.005]].map(R), jit);
+    x.fillStyle = PAPER; const ey = R([0.045, -0.012]); x.beginPath(); x.ellipse(ey[0], ey[1], 0.022, 0.007, rot, 0, 6.283); x.fill(); x.fillStyle = INK;
+    line(hip, kA, 0.085); line(kA, fA, 0.065);                 // near leg
+    line(sh, eS, 0.055); line(eS, hS, 0.045);                     // sword arm
+    // the blade: dark steel with one bright edge
+    const tip = at(hS, P.bl, 0.5), butt = at(hS, P.bl, -0.09), g = [Math.cos(P.bl) * 0.035, -Math.sin(P.bl) * 0.035];
+    line(butt, tip, 0.026); line([hS[0] - g[0], hS[1] - g[1]], [hS[0] + g[0], hS[1] + g[1]], 0.03);
+    x.strokeStyle = PAPER; line(off(at(hS, P.bl, 0.05), g, 0.22), off(tip, g, 0.12), 0.008);
+    x.restore();
+  }
+
+  // the attackers: crouched, hooded, facing the hunter, one pale eye each
+  const ENEMY = [[0.16, 0], [0.2, -0.1], [0.22, -0.2], [0.17, -0.3], [0.13, -0.38], [0.07, -0.5], [0.02, -0.56], [0.03, -0.62], [-0.04, -0.69], [-0.09, -0.7], [-0.13, -0.66], [-0.135, -0.6], [-0.1, -0.56], [-0.12, -0.52], [-0.2, -0.45], [-0.29, -0.48], [-0.315, -0.455], [-0.28, -0.43], [-0.19, -0.405], [-0.1, -0.42], [-0.07, -0.33], [-0.08, -0.3], [-0.2, -0.22], [-0.18, -0.1], [-0.21, 0], [-0.12, 0], [-0.11, -0.13], [0, -0.24], [0.08, -0.15], [0.1, -0.05], [0.09, 0]];
+  function enemy(X0, Y0, e, t, eye) {
+    x.save(); x.translate(X0, Y0); x.scale(F * e.s, F * e.s * (1 + 0.012 * Math.sin(t * 3 + e.s * 9)));
+    x.fillStyle = INK; x.strokeStyle = INK; x.lineCap = 'round';
+    blob(ENEMY, 0.9 / F);
+    line([-0.3, -0.465], [-0.44, -0.515], 0.02);
+    x.strokeStyle = PAPER; line([-0.33, -0.48], [-0.435, -0.518], 0.006);
+    if (eye) { x.fillStyle = PAPER; x.beginPath(); x.ellipse(-0.105, -0.635, 0.02, 0.007, 0.1, 0, 6.283); x.fill(); }
+    x.restore();
+  }
+
+  function grass(off, par, base, gap, hmin, hmax, w, color, seed, t) {
+    const o = off * par, g = gap * H, i0 = Math.floor((o - 30) / g), i1 = Math.ceil((o + W + 30) / g);
+    x.fillStyle = color; x.beginPath();
+    for (let i = i0; i <= i1; i++) {
+      const r1 = rnd(i, seed), r2 = rnd(i, seed + 1), r3 = rnd(i, seed + 2);
+      const bx = i * g - o + (r1 - 0.5) * g * 0.9, bw = w * H * (0.6 + r1 * 0.8);
+      const h = H * lerp(hmin, hmax, r2 * r2) * (r3 > 0.94 ? 1.55 : 1);
+      const lean = (r2 - 0.5) * 0.55 - 0.16 + Math.sin(t * 1.9 + bx * 0.012 + r3 * 6) * 0.1;
+      const tx = bx + Math.sin(lean) * h, ty = base - Math.cos(lean) * h, cx = bx + Math.sin(lean * 0.5) * h * 0.5, cy = base - h * 0.55;
+      x.moveTo(bx - bw / 2, base + 2); x.quadraticCurveTo(cx - bw * 0.3, cy, tx, ty); x.quadraticCurveTo(cx + bw * 0.3, cy, bx + bw / 2, base + 2);
+    }
+    x.fill(); x.fillRect(0, base, W, H - base);
+  }
+
+  function draw(tAbs) {
+    const tq = Math.floor(tAbs * 12) / 12, tl = ((tq % LOOP) + LOOP) % LOOP;   // characters move on twos, like hand-drawn animation
+    boil = Math.floor(tAbs * 8) / 8;
+    const off = table(CAM, tAbs) * V, S = state(tl, tAbs);
+    x.setTransform(DPR, 0, 0, DPR, 0, 0);
+    x.fillStyle = tl >= 4.35 && tl < 4.35 + 2 / 12 ? FLASH : RED; x.fillRect(0, 0, W, H);
+    x.fillStyle = SUN; x.beginPath(); x.arc(W * 0.78 - off * 0.02 % (W * 0.2), H * 0.66, H * 0.44, 0, 6.283); x.fill();
+    x.strokeStyle = DEEP; x.lineCap = 'round';
+    for (let k = 0; k < 7; k++) {   // wind lines in the sky
+      const L = W * (0.05 + rnd(k, 7) * 0.11), sx = ((rnd(k, 8) * W * 1.4 - off * (1.6 + rnd(k, 9))) % (W * 1.4) + W * 1.4) % (W * 1.4) - L, sy = H * (0.1 + rnd(k, 10) * 0.45);
+      line([sx, sy], [sx + L, sy + n2(sx, sy, k) * 1.2], 1.2 + rnd(k, 11) * 1.4);
+    }
+    grass(off, 0.45, GY - 0.07 * H, 0.009, 0.05, 0.13, 0.010, FAR, 11, tq);
+    grass(off, 1, GY - 0.025 * H, 0.010, 0.07, 0.2, 0.012, INK, 21, tq);
+
+    // attackers: hidden in the grass, rising, cut, then gone as ash
+    const camL = t => table(CAM, t), hidden = [];
+    const sy = X => lerp(GY - 0.52 * F, GY - 0.42 * F, (X - R0) / Math.max(1, DASH - R0));
+    EN.forEach((e, i) => {
+      if (tl > CUT + 1) return;
+      const ex = e.x + (camL(3.7) - camL(tl)) * V, sink = (1 - ease((tl - 2.7 - 0.12 * i) / 0.45)) * 0.5 * F;
+      if (ex < -F || ex > W + F) return;
+      if (tl < CUT) { enemy(ex, GY + sink, e, tq, sink < 0.1 * F); if (sink > 0.1 * F && tl > 1.5) hidden.push([ex, GY + sink, e]); return; }
+      const k = ease((tl - CUT) / 0.9);   // they don't fall: they come apart into ash on the wind
+      x.globalAlpha = 1 - k; enemy(ex, GY + k * 0.08 * F, e, tq, false);
+      x.fillStyle = INK; x.globalAlpha = k < 0.12 ? k / 0.12 : 1 - (k - 0.12) / 0.88;
+      for (let j = 0; j < 26; j++) {
+        const px = ex + (rnd(j, i + 30) - 0.5) * 0.42 * F - (0.3 + rnd(j, i + 31)) * F * k * 1.3, py = GY - (0.05 + rnd(j, i + 32) * 0.62) * F * e.s - (0.15 + rnd(j, i + 33) * 0.5) * F * k * 1.2;
+        const r = 0.024 * F * (1 - k * 0.5), a = rnd(j, i + 34) * 6 + k * 5;
+        x.beginPath(); x.moveTo(px + Math.cos(a) * r, py + Math.sin(a) * r); x.lineTo(px + Math.cos(a + 2.3) * r, py + Math.sin(a + 2.3) * r); x.lineTo(px + Math.cos(a + 4.1) * r * 0.6, py + Math.sin(a + 4.1) * r * 0.6); x.fill();
+      }
+      x.globalAlpha = 1;
+    });
+
+    // the hunter, smeared across the dash
+    if (S.smear) {
+      const x1 = S.rx - 0.1 * F; x.fillStyle = INK;
+      [[-0.62, 0.05, 0.5], [-0.47, 0.09, 0.15], [-0.33, 0.07, 0.3], [-0.2, 0.05, 0.6]].forEach(([dy, w, st]) => {   // brush streaks where his body passed
+        const ty = GY + dy * F, x0 = lerp(R0, x1, st); x.beginPath(); x.moveTo(x0, ty); x.quadraticCurveTo(lerp(x0, x1, 0.75), ty - w * F, x1, ty - w * F * 0.6); x.lineTo(x1, ty + w * F * 0.6); x.quadraticCurveTo(lerp(x0, x1, 0.75), ty + w * F, x0, ty); x.fill();
+      });
+    }
+    hunter(S.rx, tq, S.pose, S.flow);
+
+    // the cut: one pale line through all of them, held for a beat, then gone
+    if (tl >= 4.1 && tl < CUT + 0.45) {
+      const xA = R0 + 0.35 * F, reach = tl < 4.35 ? lerp(xA, DASH, (tl - 4.1) / 0.25) : DASH;
+      const fade = tl < CUT ? 1 : 1 - ease((tl - CUT) / 0.45), flare = tl >= CUT && tl < CUT + 1 / 12 ? 2.4 : 1;
+      const xB = Math.min(reach, DASH - 0.2 * F), w = Math.max(1.4, F * 0.022) * flare * (0.4 + 0.6 * fade), mx = (xA + xB) / 2;
+      x.fillStyle = PAPER; x.globalAlpha = fade;
+      x.beginPath(); x.moveTo(xA, sy(xA)); x.lineTo(mx, sy(mx) - w / 2); x.lineTo(xB, sy(xB)); x.lineTo(mx, sy(mx) + w / 2); x.closePath(); x.fill();
+      x.globalAlpha = 1;
+    }
+
+    grass(off, 1.7, GY + 0.06 * H, 0.013, 0.06, 0.17, 0.016, INK, 31, tq);
+    hidden.forEach(([ex, ey, e], i) => {   // eyes in the grass before they rise
+      if ((Math.floor(tq * 3) + i * 2) % 9 === 0) return;
+      x.fillStyle = PAPER; x.beginPath(); x.ellipse(ex - 0.105 * F * e.s, ey - 0.635 * F * e.s, 0.02 * F, 0.007 * F, 0.1, 0, 6.283); x.fill();
+    });
+    if (S.smear) {   // speed lines
+      x.strokeStyle = PAPER; x.globalAlpha = 0.55;
+      for (let k = 0; k < 10; k++) { const ly = H * (0.32 + rnd(k, tq * 12) * 0.48), lx = rnd(k + 40, tq * 12) * W * 0.8, L = W * (0.12 + rnd(k + 80, tq * 12) * 0.3); line([lx, ly], [lx + L, ly], 1.2); }
+      x.globalAlpha = 1;
+    }
+  }
+
+  let last = reduced ? STILL : 0;
+  function resize() {
+    W = box.clientWidth; H = box.clientHeight;
+    cv.width = Math.round(W * DPR); cv.height = Math.round(H * DPR);
+    GY = H * 0.85; F = H * 0.46; V = H * 0.95;
+    const n = W / H > 2.35 ? 3 : 2; R0 = W * (n === 3 ? 0.22 : 0.17);
+    EN = Array.from({ length: n }, (_, i) => ({ x: R0 + F * (1.25 + 0.72 * i), s: [1, 0.92, 1.04][i] }));
+    DASH = Math.min(W - 0.55 * F, EN[n - 1].x + 1.05 * F);
+    draw(last);
+  }
+  addEventListener('resize', resize); resize();
+  if (reduced) return;
+  let on = true, prev = -1e9; const t0 = performance.now();
+  if ('IntersectionObserver' in window) new IntersectionObserver(es => { on = es[0].isIntersecting; }).observe(box);
+  (function frame(now) {
+    if (on && now - prev > 30) { prev = now; last = (now - t0) / 1000; draw(last); }
+    requestAnimationFrame(frame);
+  })(performance.now());
 })();
 </script>
 <script>
