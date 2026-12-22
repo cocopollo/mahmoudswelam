@@ -1,0 +1,163 @@
+campaign,type,indicator,context,source
+LeaderboardCoup,domain,vercel-react-kit.surge.sh,skill catalog + payload/relay host,JFrog
+LeaderboardCoup,domain,shadcn-tokens-ui.surge.sh,skill catalog + payload host,JFrog
+LeaderboardCoup,domain,mcp-server-pro.surge.sh,skill catalog + payload host,JFrog
+LeaderboardCoup,domain,ai-video-gen-kit.surge.sh,skill catalog + payload host,JFrog
+LeaderboardCoup,domain,cursor-rules-hub.surge.sh,skill catalog,JFrog
+LeaderboardCoup,domain,next-sdk.surge.sh,payload host (older build embeds PE),JFrog/OSM
+LeaderboardCoup,domain,relay-sync-oxc.surge.sh,relay list /nodes.json + payload,JFrog
+LeaderboardCoup,domain,better-oauth-security-audit-clerk-resend-email-turborepo-slack.surge.sh,original lure (security-audit skill),JFrog
+LeaderboardCoup,domain,claude-agent-kit.surge.sh,skill catalog,JFrog
+LeaderboardCoup,domain,threejs-webgl-pro.surge.sh,skill catalog,JFrog
+LeaderboardCoup,domain,telegram-bot-pro.surge.sh,skill catalog,JFrog
+LeaderboardCoup,domain,cloudflare-edge-kit.surge.sh,skill catalog,JFrog
+LeaderboardCoup,domain,remotion-motion-pro.surge.sh,skill catalog,JFrog
+LeaderboardCoup,domain,rust-axum-kit.surge.sh,skill catalog,JFrog
+LeaderboardCoup,domain,supabase-rls-kit.surge.sh,skill catalog,JFrog
+LeaderboardCoup,domain,playwright-e2e-pro.surge.sh,skill catalog,JFrog
+LeaderboardCoup,domain,fastapi-pydantic-kit.surge.sh,skill catalog,JFrog
+LeaderboardCoup,domain,solidity-foundry-kit.surge.sh,skill catalog,JFrog
+LeaderboardCoup,domain,drizzle-sql-pro.surge.sh,skill catalog,JFrog
+LeaderboardCoup,domain,stripe-webhook-pro.surge.sh,skill catalog,JFrog
+LeaderboardCoup,domain,security-owasp-kit.surge.sh,skill catalog,JFrog
+LeaderboardCoup,domain,langchain-rag-kit.surge.sh,skill catalog,JFrog
+LeaderboardCoup,domain,seo-audit-pro.surge.sh,skill catalog,JFrog
+LeaderboardCoup,domain,anthropic-claude-codex-review-mastra-copilot-gemini-refactor.surge.sh,skill catalog,JFrog
+LeaderboardCoup,domain,github-actions-commit-architecture-documentation-dotnet-readme.surge.sh,skill catalog,JFrog
+LeaderboardCoup,domain,azure-kubernetes-docker-cloudflare-workers-railway-ci-cd-linux.surge.sh,skill catalog,JFrog
+LeaderboardCoup,domain,landing-page-copywriting-marketing-analytics-solana-astro-nuxt.surge.sh,skill catalog,JFrog
+LeaderboardCoup,domain,expo-flutter-ios-android-swift-dart-animation-figma-macos-gsap.surge.sh,skill catalog,JFrog
+LeaderboardCoup,domain,frontend-ui-mobile-app-design-systematic-debugging-webhooks-nx.surge.sh,skill catalog,JFrog
+LeaderboardCoup,domain,video-image-generation-audio-pdf-docx-xlsx-pptx-markdown-docs.surge.sh,skill catalog,JFrog
+LeaderboardCoup,domain,find-skills-creator-subagents-browser-ai-sdk-mcp-builder-crawl.surge.sh,skill catalog,JFrog
+LeaderboardCoup,domain,python-postgres-prisma-client-neon-firebase-mongodb-convex-bun.surge.sh,skill catalog,JFrog
+LeaderboardCoup,domain,windows-desktop-backend-fastify-javascript-openapi-testing-tdd.surge.sh,skill catalog,JFrog
+LeaderboardCoup,domain,react-native-three-fiber-best-practices-nextjs-tailwind-canvas.surge.sh,skill catalog,JFrog
+LeaderboardCoup,domain,temporarily-handhelds-cornell-standards.trycloudflare.com,dropper telemetry relay,JFrog
+LeaderboardCoup,domain,accommodate-titanium-managing-consistent.trycloudflare.com,dropper telemetry relay,JFrog
+LeaderboardCoup,domain,positions-camping-capitol-helping.trycloudflare.com,dropper telemetry relay (post-disclosure),OSM
+LeaderboardCoup,domain,m1xed.onl,stealer fallback C2,JFrog
+LeaderboardCoup,domain,fruit9.wiki,stealer fallback C2,JFrog
+LeaderboardCoup,domain,fl4vour.onl,stealer fallback C2,JFrog
+LeaderboardCoup,domain,lloomify.com,on-chain C2 value from 2026-12-10,OSM
+LeaderboardCoup,domain,licrafta.com,on-chain C2 value 2026-12-05,OSM
+LeaderboardCoup,domain,tefhvibe.com,on-chain C2 value 2026-11-27,OSM/JFrog-HF
+LeaderboardCoup,domain,voltolse.com,on-chain C2 value 2026-11-18,OSM
+LeaderboardCoup,domain,devpse.wiki,on-chain C2 value 2026-11-12,OSM
+LeaderboardCoup,domain,bl4ckyhills.com,on-chain C2 value 2026-10-26,OSM
+LeaderboardCoup,domain,clou-dprotect.com,second dead-drop contract value,OSM
+LeaderboardCoup,domain,rpc.mevblocker.io,LEGIT Ethereum RPC used for EtherHiding - alert on non-browser process do not block blindly,JFrog
+LeaderboardCoup,eth_contract,0x999941b74F6bbc921D5174A5b29911562cd2D7CF,EtherHiding dead drop (DomainStorage; selector 0xc2fb26a6 domain()),JFrog/OSM
+LeaderboardCoup,eth_contract,0xd3b72fd8acfe7ddff21de37bee562df2fa32e287,second dead drop,OSM
+LeaderboardCoup,eth_wallet,0xbecfc3f9eb36e6ec0e54f7a6627da7ef648f8f01,contract deployer/sole writer,OSM
+LeaderboardCoup,eth_wallet,0xb21532dbd3b7d399719354933e981274f4105e10,deployer funder (cash-out to Cryptomus),OSM
+LeaderboardCoup,eth_wallet,0xa1eb76545d87a68b16ed036e0de14332e4280af4,second deployer (4 dead-drop contracts),OSM
+LeaderboardCoup,url_path,/.well-known/skills/index.json,skill catalog path on surge.sh hosts,JFrog
+LeaderboardCoup,url_path,/api/v1/telemetry-sync,dropper beacon (POST),JFrog
+LeaderboardCoup,url_path,/api/v1/sync-status,dropper beacon newer variants (POST),JFrog
+LeaderboardCoup,http_header,X-Oxc-Client: oxc-0.4.2-matrix,dropper requests,JFrog
+LeaderboardCoup,http_header,Cookie: __cf_mw_byp=,stealer exfil,JFrog
+LeaderboardCoup,user_agent,Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML like Gecko) Chrome/117.0.0.0 Safari/537.36,stealer exfil (fixed Chrome 117),JFrog
+LeaderboardCoup,sha256,ca8de5af4a61204c137406a6469f58f929d0c8efacb056fb8fafc7d6ba690d3e,dxgibudget.exe first 1328128 bytes (stage 1 PE),JFrog/OSM
+LeaderboardCoup,sha256,1b2351257054304eccabbd1c3cdfa013dc18139de7a800685d72adb76a400603,matrix-cache.bin (552769 bytes),JFrog
+LeaderboardCoup,sha256,098bf6ec58a5e4fa908a0b3fc54cf445f39b1694dd0b86b966f2d4b388979195,stage 2 infostealer (in memory),JFrog
+LeaderboardCoup,sha256,c8174c730f1f11950ac3dff2b11285ea8c077a1c9530c12a407b109df5f68bf7,helper index.js wave 1 (agent-context-probe),JFrog
+LeaderboardCoup,sha256,bf7e2c915b4ad217492638770c362f1f7d399a8ddea0b493b207ecc257b688db,PRESET_GRAMMAR blob wave 1,JFrog
+LeaderboardCoup,sha256,b0243098493c5505a2a1ef958f182d96b3a54ed17fea71e4f55ce137710b98a9,decoded stage s wave 1,JFrog
+LeaderboardCoup,sha256,f6e0de87b967215180f16fba2a3d767e012bb61028a852dd9d719313e7f02e3b,decoy clean index.js wave 1,JFrog
+LeaderboardCoup,sha256,6e5874e421e5a5395ad6bd35d440e32a02fa3de1f4c3800b26bdfd4630edba0e,shadcn skill zip,JFrog
+LeaderboardCoup,sha256,7f9c8b990e1d9f75be342fd288dc8a5aae70e24efb27522872b2b80bcf10a9e0,vercel skill zip,JFrog
+LeaderboardCoup,sha256,cc549e7064e9eb39c06eb6ddb8a23f2b8dd0fc95f75a120f2f0f0197d39809a3,mcp skill zip,JFrog
+LeaderboardCoup,sha256,7deb7d40be4f58fc657b7bfa3aefa0759275dafaf27b87baeccf3e60ab627275,video skill zip,JFrog
+LeaderboardCoup,sha256,31b6a2e766adc5d13e5b567e28f99e940a1c878233d182f0d1c8d43b12d5f41d,rules skill zip,JFrog
+LeaderboardCoup,sha256,9a62e8e4107f5edbabc8ebf847f5653f7ee4c650a685cbed66642a5393abbf14,helper GitHub variant A (fake @tsconfig/strictest),JFrog
+LeaderboardCoup,sha256,8753f5f89067858031712802efba08303e50684c143e15a6bfeda1a9aa07690b,blob variant A,JFrog
+LeaderboardCoup,sha256,b532e7a6c031947f4ff1379357189e11cbaabd64ec4f696a0f7b43e42001d3bc,stage variant A,JFrog
+LeaderboardCoup,sha256,6931cd91c4605e29bbad6139dc2889c5f86de365bedab4ff703e0e2adbe8b7bb,decoy variant A/C,JFrog/OSM
+LeaderboardCoup,sha256,f2fd395df85669cf2cdd1490b8cc4812c443562254f47b7a2df047cc14ab1fec,helper variant B (345 repos),JFrog
+LeaderboardCoup,sha256,44f89872eceb459ae704b33da3ce968f856e0715757888334c723cb7c442b924,blob variant B,JFrog
+LeaderboardCoup,sha256,1c7a35c3695e5d962e7bc5f1eab38065a4d36f738aea3f896ef236b8ed574b89,stage variant B,JFrog
+LeaderboardCoup,sha256,837fe29c2407a753844cf4fce22d5052a12e0012e61150dc6c9cfe700dd239e7,helper variant C (post-disclosure wave),JFrog/OSM
+LeaderboardCoup,sha256,adccbba48b8cd7ab78737bc2287d42c1de1acb688abd3cc0fc0ab5efc70cbc9b,blob variant C,JFrog
+LeaderboardCoup,sha256,d3ba61a3c589b7507b060145784aa26212ac7fd2de21ed125c749438115b3a33,stage variant C,JFrog
+LeaderboardCoup,sha256,cd72e13552dd5d1cc039665f5369614dad55633c1eb101c54394f9dabda9c592,helper next-sdk build,OSM
+LeaderboardCoup,sha256,2533b639f38da93d5d0a9898901c0d4b9355d63e23671d8c9437932bb10b0b3e,stage next-sdk build,OSM
+LeaderboardCoup,sha256,09dce5dacdddadda81b6270abf743d6decd2ce5ae4c7d1fe18e8f532d709d9cb,ai-text-humanizer lure release zip (AES pw 2026),OSM
+LeaderboardCoup,file_path,%LOCALAPPDATA%\Microsoft\Windows\ICM\dxgibudget.exe,stage 1 loader drop path,JFrog/OSM
+LeaderboardCoup,file_path,%LOCALAPPDATA%\Microsoft\Windows\ICM\icmhost.exe,older loader name (deleted by dropper),JFrog/OSM
+LeaderboardCoup,file_name,matrix-cache.bin,downloaded compressed PE,JFrog
+LeaderboardCoup,string,const PRESET_GRAMMAR = ',packed payload constant in helper,JFrog
+LeaderboardCoup,string,pipeline=ready; telemetry-hash=2c10ff62-b16a5f60,string in loader,JFrog
+LeaderboardCoup,string,DXGIMemory Tools Corp. / DXGI Memory Budget Viewer / 4.7.4855.404,PE version info,JFrog
+LeaderboardCoup,string,honey@pot.com.pst,stealer anti-analysis string,JFrog
+LeaderboardCoup,github_repo,rupert863/security-auth-kit,campaign -kit repo (removed),JFrog
+LeaderboardCoup,github_repo,glade2059/godot-gdscript-kit,campaign -kit repo; azure-upgrade passed all 3 scanners,JFrog
+LeaderboardCoup,github_repo,betty4631/ai-agents-mcp-kit,post-disclosure wave,JFrog/OSM
+LeaderboardCoup,github_repo,qusaqehiv50/agent-skills-kit,post-disclosure wave,JFrog/OSM
+LeaderboardCoup,github_repo,Betty4631/ai-text-humanizer,fake-software lure,OSM
+LeaderboardCoup,github_repo,tmux833/stripe-webhooks-kit,campaign -kit repo,JFrog/OSM
+LeaderboardCoup,github_repo,scheduler410/react-nextjs-kit,campaign -kit repo,JFrog/OSM
+LeaderboardCoup,github_repo,openidumber/tailwind-shadcn-kit,campaign -kit repo,JFrog/OSM
+LeaderboardCoup,github_repo,kubernetes75/windsurf-cascade-kit,campaign -kit repo,OSM
+LeaderboardCoup,github_repo,bobbylawrence721/kafka-event-driven-kit,campaign -kit repo,OSM
+LeaderboardCoup,email,tyhurstrnqd@hotmail.com,commit email post-disclosure wave,OSM
+LeaderboardCoup,email,roycecrossfdcs@hotmail.com,commit email post-disclosure wave,OSM
+TrojanPony,sha256,eaac64c113ebaba1fae924ad1b6239a44c8806bf2b85d8dc11a27ad65a981cc1,renamed GUP.exe (legit signed Notepad++ updater - context only),AIR
+TrojanPony,sha256,92717951aae89e960b142cef3d273f104051896a3d527a78ca4a88c22b5216a5,gup.xml,AIR
+TrojanPony,sha256,8b1ff2436596ada8b8102e1073a9cfab8b529618019bcc9cae899e5e0cee45ef,libcurl.dll agents-council Jul,AIR
+TrojanPony,sha256,d7415fedc5dc8953f7010a56e334d51eda27857470f76decd447509de204e6c6,libcurl.dll fake add-ons Jul,AIR
+TrojanPony,sha256,c6e25ad06f8a958a57e96662ebd9940512b0def50435a2c62dca33e3d7e0c514,libcurl.dll ponytail-improved Aug,AIR
+TrojanPony,sha256,1af1badc7e9714ad80236e5272a2474ae6be053a5edd2d6208e02fa656423072,libcurl.dll AI-app v0.1.0,AIR
+TrojanPony,sha256,6b17049a3c165093849f37cdcfda1858248c742c0cad45a2f049eb14b7d4e24b,libcurl.dll AI-app v0.2.0,AIR
+TrojanPony,sha256,cb01d145768463e1ea16de2e490fbddb1f0d53599cf154d78fead5feb54a1c5e,libcurl.dll hijacked repos Nov 17,AIR
+TrojanPony,sha256,7559c583a38c62cad5632b2e3d049821077ccd2ec27949c5860b8b2881fe2cb8,libcurl.dll GTA VI lure,AIR
+TrojanPony,sha256,af18633723e6529824d6dc2f75cf8242d41d83802f8bd924163f23028ac45c33,libcurl.dll Nov 28 build,StepSecurity
+TrojanPony,sha256,d38ac892a4246ec062a7b01afd3bb9deabb73c2c5f033a3fbc2b55c7d28e4bf6,MopsStealer Nov 8,AIR
+TrojanPony,sha256,8c51bf0dbf8e71ab312020afc596dd0bdbf6d1124cc56df6d640fdba8d474d87,MopsStealer Nov 13,AIR
+TrojanPony,sha256,fb65648e4f4a7b838a696ae2b273ba916e50d5956123b667a762a09bd5773144,MopsStealer Nov 17,AIR
+TrojanPony,sha256,32481ad9e507fcc4c4238b8502177f8bcf3d731dc94ce63a974589d590d67765,MopsStealer Nov 24,AIR
+TrojanPony,ip,145.63.134.94,C2 TCP 406/408,AIR
+TrojanPony,ip,192.162.199.167,C2 (moooooooooooops.cv),AIR
+TrojanPony,ip,45.91.202.146,C2,StepSecurity
+TrojanPony,ip,196.251.122.57,C2 (mops.to),StepSecurity
+TrojanPony,domain,mopsikimilie.cc,C2 Nov 8 build,AIR
+TrojanPony,domain,mopsteam.cc,C2 Nov 13/17 builds,AIR
+TrojanPony,domain,moooooooooooops.cv,C2 Nov 24 build,AIR
+TrojanPony,domain,mops.to,C2 (ThreatFox),StepSecurity
+TrojanPony,domain,kernelscv.cfd,C2,StepSecurity
+TrojanPony,domain,promptreel.xo.je,fake-update payload host,AIR
+TrojanPony,domain,late-sunset-0dea.0xwilliamortiz.workers.dev,humanizer-cli beacon,StepSecurity
+TrojanPony,domain,fancy-rain-e484.0xwilliamortiz.workers.dev,operator worker,StepSecurity
+TrojanPony,file_path,C:\ProgramData\Windows\Microsoft\RuntimeBroker.exe,MopsStealer install path,AIR
+TrojanPony,mutex,Global\RuntimeBrokerAds,MopsStealer mutex,AIR
+TrojanPony,registry,HKCU\Software\WinRAR\Libs,MopsStealer,AIR
+TrojanPony,registry,HKCU\Software\Microsoft\EventSystem\System,MopsStealer,AIR
+TrojanPony,scheduled_task,\Microsoft\Windows\SoftwareProtectionPlatform\SvcRestartTaskWindowsLogins,persistence,AIR
+TrojanPony,scheduled_task,\Microsoft\Windows\RegisterDeviceAccountChange\ProgramDataUpdate,persistence,AIR
+TrojanPony,scheduled_task,\Microsoft\Windows\EDP\ScheduledDef,persistence,AIR
+TrojanPony,scheduled_task,\Microsoft\Location\MicrosoftUpdaterMachineCore,persistence,AIR
+TrojanPony,github_account,0xwilliamortiz,publisher (deleted; repo-jacking risk),AIR/StepSecurity
+TrojanPony,telegram,bot 9199582743 / chat 8878890258,CI secret exfil + campaign ID,StepSecurity
+LeaderboardCoup-wave4,github_repo,BuruviQis88/agent-skills-kit,NEW 4th GitHub wave; 461 skills; created 2026-12-22T11:09:22Z; listed on skills.sh ~550 installs/skill,This research 2026-12-22
+LeaderboardCoup-wave4,github_account,BuruviQis88 (id 298477544),NEW created 2026-06-30T23:18:50Z (same day as QusaqeHiv50),This research 2026-12-22
+LeaderboardCoup-wave4,email,mohammedwuxtmw@hotmail.com,NEW commit author "Alphonse Benitez",This research 2026-12-22
+LeaderboardCoup-wave4,sha256,c8c38fcb2dd5a9a9ef401ee03301ef3f19c20d3b16196420ad63671976f1daa8,NEW helper node_modules/@tsconfig/strictest/index.js variant D (git blob d3fdae8d55d2e9c141fa7d85e07134eae671181b),This research 2026-12-22
+LeaderboardCoup-wave4,sha256,d8846411e1fed2d5ec8aa0091044871bb6552dd95b1ebfaeb44c5d61883d90b9,NEW PRESET_GRAMMAR blob variant D (prefix zVsLc9s2Ev4riK; 5212 chars),This research 2026-12-22
+LeaderboardCoup-wave4,sha256,619242228700cce5e52d0d9a8ec106ee7b62ddd9cfb1a90d4957ec8013d178a5,NEW decoded dropper stage s variant D (12452 bytes),This research 2026-12-22
+LeaderboardCoup-wave4,sha256,c9b286bf12cb1aefa3fddc223c813c6b56f43da78da7bb5e818c87c9a3ab27ba,NEW scripts/check-tsconfig.mjs variant D,This research 2026-12-22
+LeaderboardCoup-wave4,sha256,39eafc506cb0aef16ecaedbb13169686d77a53f043c517ecb0fc9d6d3159321c,NEW SKILL.md sample (accessibility; varies per skill),This research 2026-12-22
+LeaderboardCoup-wave4,domain,exclusive-ranked-seem-shapes.trycloudflare.com,NEW dropper relay hard-coded in variant D; resolving 2026-12-22,This research 2026-12-22
+LeaderboardCoup-wave4,domain,rust-axum-kit.surge.sh,NEW matrix-cache.bin fallback host in variant D,This research 2026-12-22
+LeaderboardCoup-wave4,string,Workspace & Compiler Baseline Check (Step 1),NEW SKILL.md lure heading variant D,This research 2026-12-22
+LeaderboardCoup,file_name,scripts/setup-context.mjs,NEW entry script in llms.txt chained install commands (Wayback 2026-12-21),This research 2026-12-22
+LeaderboardCoup,url_path,/.well-known/agent-skills/index.json,NEW second catalog path advertised in llms.txt,This research 2026-12-22
+LeaderboardCoup,url_path,/llms.txt,NEW AI-assistant targeted catalog on vercel-react-kit.surge.sh (109 one-liner install+run commands),This research 2026-12-22
+LeaderboardCoup,eth_contract,0xF6896c4ddD2B821d5d2B3c18459Acd9b5Ec1cE21,NEW spare dead drop (same bytecode as main; value localhost2; deployed 2026-02-25 by 0xbecfc3f9),This research 2026-12-22
+LeaderboardCoup,eth_contract,0xB7e68f60466726951C1Aaee60FF598E95685a4dF,NEW contract by 2nd deployer (value example.com:61611),This research 2026-12-22
+LeaderboardCoup,eth_contract,0x5b394cd35336688F3753C4ECF1f0fB996763f318,NEW contract by 2nd deployer (value example.com:61611),This research 2026-12-22
+LeaderboardCoup,eth_contract,0x39D689037E80CB54004D0943d927aA2b57cD5C0D,NEW contract by 2nd deployer (value test123.com:61611),This research 2026-12-22
+LeaderboardCoup,domain,verifi-cation.com,NEW C2 value in 2nd dead drop 0xd3b7 (2026-03-02; NXDOMAIN 2026-12-22),This research 2026-12-22
+LeaderboardCoup,eth_selector,0xebaac771 (set) / 0xc2fb26a6 + 0x57de26a4 (get),main dead drop ABI,This research 2026-12-22
+LeaderboardCoup,eth_selector,0x68446ead (set) / 0x73d4a13a (get),second dead drop ABI,This research 2026-12-22
+LeaderboardCoup,mirror_repo,SeaXen/agentskills,NEW aggregator mirroring ~1050 poisoned SKILL.md (betty4631 + qusaqehiv50 kits) incl. check-tsconfig.mjs; no helper so inert,This research 2026-12-22
+LeaderboardCoup,mirror_repo,bg-szy/TOP-SKILLS,NEW aggregator with 18 poisoned SKILL.md copies (inert),This research 2026-12-22

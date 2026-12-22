@@ -1,0 +1,1099 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<script async src="https://www.googletagmanager.com/gtag/js?id=G-DNJN1PF3CS"></script>
+<script>
+  window.dataLayer = window.dataLayer || [];
+  function gtag() { dataLayer.push(arguments); }
+  gtag('js', new Date());
+  gtag('config', 'G-PK6NYWT73S');
+</script>
+<title>LeaderboardCoup: poisoned AI agent skills | Mahmoud Swelam</title>
+<meta property="og:type" content="article">
+<meta property="og:title" content="LeaderboardCoup: poisoned AI agent skills">
+<meta property="og:description" content="A live wave of malicious AI agent skills on skills.sh, decoded and traced, with DFIR artifacts, triage commands, detections and IoCs.">
+<meta property="og:image" content="https://cocopollo.github.io/mahmoudswelam/Reports/leaderboardcoup/img/banner.jpg">
+<meta property="og:image:width" content="1200"><meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:image" content="https://cocopollo.github.io/mahmoudswelam/Reports/leaderboardcoup/img/banner.jpg">
+<meta name="description" content="LeaderboardCoup: a live wave of malicious AI agent skills on skills.sh, decoded and traced, with DFIR artifacts, triage commands, Sigma, KQL and IoCs.">
+<link rel="icon" href="../../favicon.ico">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,300..800&family=Special+Elite&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --black:#000; --desk:#000; --paper:#000; --text:#dcdcd6; --dim:#8f8f89; --rule:#3a3a37;
+    --ink:#f2f2ee; --hl:#d8402f; --red:#d8402f; --blend:normal; --spine:rgba(0,0,0,.7);
+    color-scheme: dark;
+  }
+  html { background:var(--desk); }
+  body { margin:0; color:var(--text); font-family:Archivo, system-ui, sans-serif; }
+  a { color:var(--ink); }
+  a:focus-visible { outline:1px solid var(--ink); outline-offset:4px; }
+
+  header { position:sticky; top:0; z-index:4; display:flex; justify-content:space-between; align-items:baseline; padding:22px 28px; font-size:.9rem; background:linear-gradient(#000 70%, transparent); }
+  header strong a { font-stretch:80%; font-weight:700; text-decoration:none; }
+  header nav a { text-decoration:none; margin-left:24px; white-space:nowrap; display:inline-block; }
+  header nav { text-align:right; }
+  header nav a:hover, header nav a[aria-current] { text-decoration:underline; text-underline-offset:4px; }
+  .intro { padding:10vh 28px 2vh; max-width:1160px; margin:0 auto; box-sizing:border-box; }
+  .intro { position:relative; }
+  .intro h1 { color:var(--ink); }
+  .hero-art { position:absolute; top:calc(10vh - 70px); right:0; width:min(46%, 530px); height:auto; z-index:-1; pointer-events:none;
+    -webkit-mask-image:linear-gradient(90deg, transparent 0, #000 18%, #000 94%, transparent 100%), linear-gradient(180deg, transparent 0, #000 4%, #000 82%, transparent 100%); -webkit-mask-composite:source-in; mask-image:linear-gradient(90deg, transparent 0, #000 18%, #000 94%, transparent 100%), linear-gradient(180deg, transparent 0, #000 4%, #000 82%, transparent 100%); mask-composite:intersect; }
+  .intro p { color:var(--dim); }
+
+  .spread { min-height:92vh; display:grid; place-items:center; padding:9vh 0; box-sizing:border-box; overflow-x:clip; }
+  /* no frames: a 7/5 split on open black, the drawing alternating sides */
+  .book { width:min(1240px,100%); display:grid; grid-template-columns:minmax(0,7fr) minmax(0,5fr); gap:clamp(24px,4vw,64px); align-items:center; position:relative; padding:0 clamp(18px,4vw,48px); box-sizing:border-box; }
+  .spread:nth-of-type(odd) .book { grid-template-columns:minmax(0,5fr) minmax(0,7fr); }
+  .spread:nth-of-type(odd) .art { order:2; }
+  .book::after { content:""; position:absolute; inset:0 auto 0 50%; width:70px; transform:translateX(-50%); pointer-events:none;
+          background:linear-gradient(90deg, transparent, var(--spine) 48%, var(--spine) 52%, transparent); }
+  .page { box-sizing:border-box; }
+  .art { display:flex; align-items:center; justify-content:center; }
+  .art svg { width:112%; max-width:none; max-height:720px; overflow:visible; }
+  .spread:nth-of-type(even) .art { justify-content:flex-end; }
+  .notes { display:flex; flex-direction:column; justify-content:center; max-width:46ch; }
+
+  .case { font-family:'Special Elite', ui-monospace, monospace; font-size:.8rem; letter-spacing:.14em; text-transform:uppercase; color:var(--dim); margin:0 0 .9rem; }
+  h1, h2 { font-stretch:66%; font-weight:750; line-height:.92; margin:0 0 1.1rem; color:var(--ink); }
+  h1 { font-size:clamp(3rem,7vw,6rem); }
+  h2 { font-size:clamp(2.2rem,4.4vw,3.6rem); overflow-wrap:anywhere; }
+  p { font-size:1.02rem; line-height:1.6; max-width:42ch; margin:0 0 1rem; }
+  .hand { font-family:'Special Elite', ui-monospace, monospace; font-size:.95rem; color:var(--dim); }
+
+  mark { color:var(--ink); background:linear-gradient(rgba(216,64,47,.42),rgba(216,64,47,.42)) no-repeat 0 60% / 0% 72%;
+         transition:background-size .7s cubic-bezier(.3,.7,.2,1); padding:0 .1em; }
+  mark.on { background-size:100% 72%; }
+
+  .seen { margin-top:.6rem; border-top:1px solid var(--rule); padding-top:.9rem; max-width:44ch; }
+  .seen h3 { font-family:'Special Elite', ui-monospace, monospace; font-weight:400; font-size:.8rem; letter-spacing:.14em; text-transform:uppercase; color:var(--red); margin:0 0 .5rem; }
+  .seen ul { list-style:none; margin:0; padding:0; }
+  .seen li { font-size:.93rem; line-height:1.5; margin:0 0 .45rem; padding-left:5.6rem; position:relative; }
+  .seen li b { position:absolute; left:0; top:0; font-family:'Special Elite', monospace; font-weight:400; color:var(--red); }
+  code { font-family:ui-monospace, Menlo, monospace; font-size:.86em; overflow-wrap:anywhere; }
+
+  .ioc { font-family:ui-monospace, Menlo, monospace; font-size:.8rem; line-height:1.5; overflow-wrap:anywhere; margin:0 0 .7rem; max-width:none; }
+  .ioc span { display:block; font-family:'Special Elite', ui-monospace, monospace; font-size:.78rem; letter-spacing:.08em; color:var(--red); }
+  .src { font-size:.88rem; color:var(--dim); }
+
+  svg .ink, svg .red, svg .hl { fill:none; stroke-linecap:round; stroke-linejoin:round; }
+  svg .ink { stroke:var(--ink); }
+  svg .red { stroke:var(--red); }
+  svg .hl { display:none; }
+  svg text { font-family:'Special Elite', ui-monospace, monospace; font-size-adjust:.48; fill:var(--ink); opacity:0; transition:opacity .5s; }
+  svg text.red-t { fill:var(--red); }
+  svg text.on { opacity:1; }
+  svg .f-paper { fill:var(--paper); }
+  svg .f-ink { fill:var(--ink); opacity:0; transition:opacity .6s; }
+  svg .f-hlf { fill:var(--hl); opacity:0; transition:opacity .6s; }
+  svg .f-ink.on { opacity:.92; } svg .f-hlf.on { opacity:.38; }
+  svg .f-red { fill:var(--red); opacity:0; transition:opacity .6s; } svg .f-red.on { opacity:.78; }
+
+  /* woodblock frame instead of a notebook spine */
+  .book::after { display:none; }
+
+  /* artist's seal on every page label */
+  .seal { display:inline-grid; place-items:center; width:1.9em; height:1.9em; margin-right:.75em; vertical-align:middle;
+          background:var(--red); color:#000; font-size:.95rem; letter-spacing:0; border-radius:2px;
+          opacity:0; transform:rotate(-6deg) scale(1.7); transition:transform .4s cubic-bezier(.2,1.6,.4,1), opacity .2s; }
+  .book.stamped .seal { opacity:1; transform:rotate(-6deg) scale(1); }
+
+  /* mist bands between pages */
+  .mist { height:9vh; opacity:.7; position:relative; overflow:hidden; pointer-events:none; }
+  .mist svg { position:absolute; inset:0; width:100%; height:100%; }
+
+  /* the sea along the bottom of the screen: rises as the intrusion goes on */
+  main, .intro { position:relative; z-index:1; }
+
+  .bob { animation:bob 4.5s ease-in-out infinite; }
+  @keyframes bob { 50% { transform:translateY(-5px); } }
+  .flick { animation:flick 1.1s ease-in-out infinite alternate; transform-box:fill-box; transform-origin:50% 100%; }
+  @keyframes flick { to { transform:scaleY(1.07) skewX(-2.5deg); } }
+  .breath { animation:breath 5.5s ease-in-out infinite; }
+  @keyframes breath { 50% { transform:rotate(-1.6deg); } }
+  @media (prefers-reduced-motion:reduce) { .bob, .flick, .breath { animation:none; } .seal { transition:none; } }
+
+  @media (max-width:720px) {
+    header { padding:16px 18px; }
+    header nav a { margin-left:14px; }
+    .intro { padding:8vh 18px 2vh; }
+    .hero-art { position:static; width:100%; margin:0 0 1.4rem; -webkit-mask-image:none; mask-image:none; }
+  }
+  @media (max-width:440px) { header strong a { font-size:.82rem; } header nav a { margin-left:10px; font-size:.8rem; } }
+  @media (max-width:820px) {
+    .book, .spread:nth-of-type(odd) .book { grid-template-columns:1fr; }
+    .spread:nth-of-type(odd) .art { order:0; }
+    .art svg { width:100%; }
+    svg text { font-size:22px; }
+    .book::after { display:none; }
+    .page { min-height:auto; }
+    .art { padding-bottom:0; }
+  }
+
+  /* Site menu: Research and Learning open as small panels */
+  .menu { position:relative; display:inline-block; margin:0 0 0 24px; border:0; }
+  .menu summary { list-style:none; cursor:pointer; white-space:nowrap; padding:0; font:inherit; }
+  .menu summary::-webkit-details-marker { display:none; }
+  .menu summary::after { content:"\25BE"; font-size:.72em; margin-left:.35em; opacity:.7; }
+  .menu summary:hover, .menu[open] summary, .menu.on summary { text-decoration:underline; text-underline-offset:4px; }
+  .menu summary:focus-visible { outline:1px solid currentColor; outline-offset:4px; }
+  header nav .menu-panel { position:absolute; right:0; top:calc(100% + 14px); min-width:15rem; padding:.45rem 0; background:#000; border:1px solid #3a3a37; box-shadow:0 14px 34px rgba(0,0,0,.7); text-align:left; z-index:10; }
+  header nav .menu-panel a { display:block; margin:0; padding:.48rem 1rem; white-space:nowrap; text-decoration:none; }
+  header nav .menu-panel a:hover, header nav .menu-panel a[aria-current] { text-decoration:underline; text-underline-offset:4px; }
+  .menu-panel p { margin:.55rem 1rem .15rem; font-family:'Special Elite', ui-monospace, monospace; font-size:.66rem; letter-spacing:.12em; text-transform:uppercase; color:#8f8f89; }
+  /* on a phone the panel hangs from the whole header, and Blog stays in the contact list */
+  @media (max-width:720px) { .menu { position:static; margin-left:14px; } header nav .menu-panel { left:18px; right:18px; top:calc(100% - 4px); min-width:0; } }
+  @media (max-width:480px) { .site-nav > a[href*="medium.com"] { display:none; } }
+  @media (max-width:400px) { .menu { margin-left:11px; } }
+
+  /* ---- the report file: Romulus-style document under the War Ground spreads ---- */
+  :root { --paper-t:#f2f2ee; --mono:ui-monospace, Menlo, Consolas, monospace; --type:'Special Elite', ui-monospace, monospace; }
+  .spread .art svg { max-height:620px; }
+  .byline { color:var(--dim); font-size:.92rem; max-width:52ch; border-top:1px solid var(--rule); border-bottom:1px solid var(--rule); padding:.8rem 0; margin:1.4rem 0 0; }
+  .byline b { color:var(--ink); font-weight:600; }
+  section.file { display:grid; grid-template-columns:12rem minmax(0, 54rem); gap:0 4rem; padding:16vh 28px 16vh; max-width:1240px; margin:0 auto; box-sizing:border-box; }
+  .toc { position:sticky; top:96px; align-self:start; display:flex; flex-direction:column; }
+  .toc a { color:var(--dim); text-decoration:none; font-size:.88rem; padding:.42rem 0; border-bottom:1px solid var(--rule); transition:color .2s; }
+  .toc a:hover, .toc a.on { color:var(--ink); }
+  .toc .case { margin-bottom:.6rem; }
+  .doc { min-width:0; }
+  .doc > h2 { font-size:clamp(2.4rem, 5vw, 4.2rem); font-stretch:64%; font-weight:780; line-height:.92; margin:0 0 1.4rem; }
+  .doc h3 { font-size:clamp(1.7rem, 3.4vw, 2.5rem); font-stretch:68%; font-weight:740; line-height:.98; margin:5rem 0 1rem; color:var(--ink); scroll-margin-top:100px; }
+  .doc h3 .n { font-family:var(--type); font-weight:400; font-size:.8rem; letter-spacing:.14em; color:var(--red); display:block; margin-bottom:.6rem; font-stretch:100%; }
+  .doc h4 { font-family:var(--type); font-weight:400; font-size:.82rem; letter-spacing:.12em; text-transform:uppercase; color:var(--dim); margin:2.4rem 0 .8rem; }
+  .doc p, .doc li { font-size:1.02rem; line-height:1.62; max-width:64ch; }
+  .doc ul, .doc ol { padding-left:1.2rem; } .doc li { margin:0 0 .45rem; }
+  .doc li::marker { color:var(--red); }
+  .doc strong { font-weight:650; color:var(--ink); }
+  .lead { font-size:1.16rem !important; line-height:1.58 !important; }
+  .scroll { overflow-x:auto; margin:1.4rem 0 .6rem; border-top:1px solid var(--ink); }
+  table { border-collapse:collapse; width:100%; font-size:.86rem; font-variant-numeric:tabular-nums; }
+  th { text-align:left; font-family:var(--type); font-weight:400; font-size:.68rem; letter-spacing:.1em; text-transform:uppercase; color:var(--dim); padding:.75rem .9rem .55rem 0; border-bottom:1px solid var(--rule); }
+  td { padding:.6rem .9rem .6rem 0; border-bottom:1px solid var(--rule); vertical-align:top; line-height:1.45; }
+  td.i { font-family:var(--mono); font-size:.8rem; overflow-wrap:anywhere; }
+  td b { color:var(--ink); font-weight:600; }
+  .note { color:var(--dim); font-size:.88rem; margin:.4rem 0 2rem !important; }
+  figure.fig { margin:2.2rem 0 2.6rem; }
+  .fig button { display:block; width:100%; padding:0; border:1px solid var(--rule); background:#000; cursor:zoom-in; }
+  .fig img { display:block; width:100%; height:auto; filter:grayscale(1) contrast(1.04) brightness(.9); transition:filter .45s; }
+  .fig button:hover img, .fig button:focus-visible img { filter:none; }
+  .figs { display:grid; grid-template-columns:repeat(auto-fit, minmax(16rem, 1fr)); gap:1.2rem; margin:2.2rem 0 2.6rem; }
+  .figs figure.fig { margin:0; }
+  figcaption { margin-top:.7rem; color:var(--dim); font-size:.88rem; line-height:1.45; }
+  figcaption b { color:var(--ink); font-weight:600; }
+  pre.code { font-family:var(--mono); font-size:.8rem; line-height:1.55; background:#0b0b0a; border:1px solid var(--rule); padding:1rem 1.1rem; overflow-x:auto; color:var(--ink); margin:0; white-space:pre; }
+  .block { margin:1.4rem 0 2rem; }
+  .block .row { display:flex; justify-content:space-between; align-items:center; gap:1rem; margin-bottom:.5rem; }
+  .block .row .case { margin:0; }
+  button.copy { font-family:var(--type); font-size:.7rem; letter-spacing:.12em; text-transform:uppercase; background:none; color:var(--ink); border:1px solid var(--ink); padding:.4rem .75rem; cursor:pointer; }
+  button.copy:hover { background:var(--ink); color:#000; }
+  .ask { border-left:2px solid var(--red); padding-left:1rem; }
+  .tree { font-family:var(--mono); font-size:.82rem; line-height:1.6; white-space:pre; overflow-x:auto; border:1px solid var(--rule); padding:1rem 1.1rem; background:#0b0b0a; color:var(--ink); }
+  .tree .r { color:var(--red); } .tree .d { color:var(--dim); }
+  .tl { list-style:none; padding:0 !important; border-left:1px solid var(--rule); margin:1.4rem 0 2rem .4rem; }
+  .tl li { position:relative; padding:0 0 1.1rem 1.4rem !important; max-width:62ch; }
+  .tl li::before { content:""; position:absolute; left:-5px; top:.55em; width:9px; height:9px; background:var(--red); border-radius:50%; }
+  .tl li b { font-family:var(--type); font-weight:400; color:var(--red); display:block; font-size:.82rem; letter-spacing:.08em; }
+  footer.end { border-top:1px solid var(--ink); margin-top:5rem; padding-top:1.4rem; display:grid; gap:.8rem; }
+  footer.end p { color:var(--dim); font-size:.92rem; margin:0; max-width:70ch; }
+  footer.end a { color:var(--ink); }
+  dialog.lightbox { border:0; padding:0; background:transparent; max-width:96vw; max-height:94vh; cursor:zoom-out; }
+  dialog.lightbox::backdrop { background:rgba(0,0,0,.92); }
+  dialog.lightbox img { display:block; max-width:96vw; max-height:90vh; height:auto; }
+  @media (max-width:960px) { section.file { grid-template-columns:minmax(0, 1fr); padding-top:10vh; } .toc { display:none; } }
+  @media (max-width:720px) { section.file { padding:8vh 18px 12vh; } }
+  @media (prefers-reduced-motion:reduce) { .fig img { transition:none; } }
+
+  /* ---- reading aids ---- */
+  .brief { display:grid; grid-template-columns:repeat(3, minmax(0,1fr)); gap:0; margin:2.2rem 0 0; border-top:1px solid var(--ink); max-width:1160px; }
+  .brief div { padding:1.1rem 1.4rem 1.2rem 0; border-right:1px solid var(--rule); }
+  .brief div + div { padding-left:1.4rem; }
+  .brief div:last-child { border-right:0; }
+  .brief h3 { font-family:var(--type); font-weight:400; font-size:.8rem; letter-spacing:.14em; text-transform:uppercase; color:var(--red); margin:0 0 .6rem; }
+  .brief p { color:var(--text); font-size:1rem; max-width:34ch; margin:0 0 .6rem; }
+  .brief a { color:var(--ink); text-underline-offset:3px; }
+  .strip { max-width:1240px; margin:0 auto; padding:10vh 28px 0; box-sizing:border-box; }
+  .strip h2 { font-size:clamp(2.2rem,4.4vw,3.6rem); }
+  .strip ol { list-style:none; margin:1.6rem 0 0; padding:0; display:grid; grid-template-columns:repeat(7, minmax(0,1fr)); border-top:1px solid var(--ink); }
+  .strip li { padding:1rem .9rem 1rem 0; border-right:1px solid var(--rule); }
+  .strip li + li { padding-left:.9rem; }
+  .strip li:last-child { border-right:0; }
+  .strip li a { text-decoration:none; color:var(--text); display:block; font-size:.92rem; line-height:1.45; }
+  .strip li a:hover { color:var(--ink); }
+  .strip li b { display:block; font-family:var(--type); font-weight:400; color:var(--red); font-size:1.6rem; margin-bottom:.4rem; }
+  .short { border-left:2px solid var(--red); padding:.15rem 0 .15rem 1rem; color:var(--ink) !important; font-size:1.08rem !important; }
+  .short b { font-family:var(--type); font-weight:400; color:var(--red); font-size:.78rem; letter-spacing:.12em; text-transform:uppercase; margin-right:.5rem; }
+  ol.check { list-style:none; padding:0 !important; margin:1.4rem 0 2rem; counter-reset:q; border-top:1px solid var(--ink); }
+  ol.check li { counter-increment:q; display:grid; grid-template-columns:2.6rem minmax(0,1fr); gap:.3rem .6rem; padding:1rem 0; border-bottom:1px solid var(--rule); max-width:none; margin:0; }
+  ol.check li::before { content:counter(q, decimal-leading-zero); font-family:var(--type); color:var(--red); font-size:1.3rem; grid-row:span 2; }
+  ol.check li > b { color:var(--ink); font-weight:650; font-size:1.05rem; }
+  ol.check li > span { color:var(--dim); font-size:.95rem; }
+  ol.check li span strong, ol.check li span a { color:var(--ink); }
+  .tbar { margin:1.4rem 0 2.2rem; border-top:1px solid var(--ink); }
+  .tbar .r { display:grid; grid-template-columns:minmax(0,15rem) minmax(0,1fr); gap:1rem; align-items:center; padding:.55rem 0; border-bottom:1px solid var(--rule); font-size:.92rem; }
+  .tbar .t { position:relative; height:12px; background:linear-gradient(90deg, var(--rule) 1px, transparent 1px) 0 0 / 5% 100%; border-left:1px solid var(--rule); }
+  .tbar .t i { position:absolute; top:1px; width:10px; height:10px; margin-left:-5px; border-radius:50%; background:var(--red); }
+  .tbar .t em { position:absolute; top:-4px; font-style:normal; font-family:var(--type); font-size:.74rem; color:var(--ink); white-space:nowrap; background:#000; padding:0 5px; margin-left:9px; line-height:20px; }
+  .tbar .axis { display:flex; justify-content:space-between; font-family:var(--type); font-size:.72rem; color:var(--dim); padding:.4rem 0 0 calc(15rem + 1rem); }
+  .doc details { border-top:1px solid var(--rule); border-bottom:1px solid var(--rule); margin:1.2rem 0; }
+  .doc details > summary { cursor:pointer; padding:.9rem 0; font-stretch:80%; font-weight:650; font-size:1.1rem; color:var(--ink); list-style:none; }
+  .doc details > summary::-webkit-details-marker { display:none; }
+  .doc details > summary::before { content:"+"; font-family:var(--type); color:var(--red); display:inline-block; width:1.4rem; }
+  .doc details[open] > summary::before { content:"\2212"; }
+  .doc details > summary span { color:var(--dim); font-weight:400; font-size:.9rem; margin-left:.4rem; }
+  .jump { display:none; gap:.5rem 1.1rem; flex-wrap:wrap; margin:0 0 2rem; font-size:.9rem; }
+  .jump a { color:var(--ink); text-underline-offset:3px; }
+  @media (max-width:960px) { .jump { display:flex; } }
+  @media (max-width:900px) {
+    .brief { grid-template-columns:minmax(0,1fr); }
+    .brief div, .brief div + div { padding:1rem 0; border-right:0; border-bottom:1px solid var(--rule); }
+    .strip ol { grid-template-columns:minmax(0,1fr); }
+    .strip li, .strip li + li { padding:.8rem 0; border-right:0; border-bottom:1px solid var(--rule); }
+    .strip li b { display:inline; font-size:1.1rem; margin-right:.6rem; }
+    .tbar .r { grid-template-columns:minmax(0,1fr); gap:.3rem; }
+    .tbar .axis { padding-left:0; }
+      }
+</style>
+
+</head>
+<body>
+<header>
+  <strong><a href="../../index.html" aria-label="Mahmoud Swelam, home">Mahmoud Swelam</a></strong>
+  <nav class="site-nav" aria-label="Site"><details class="menu on"><summary>Research</summary><div class="menu-panel"><p>Reports</p><a href="../../Reports/leaderboardcoup/index.html" aria-current="page">LeaderboardCoup: poisoned agent skills</a><a href="../../Reports/romulus-loader-c2/index.html">Hunting Romulus Loader C2</a><a href="../../Reports/StarkTech%20Incident%20Report%201dab727b1373804eb103cf7d2c5c8702.html">StarkTech incident report</a><p>Field notes</p><a href="../../war-ground/index.html">War Ground</a></div></details><details class="menu"><summary>Learning</summary><div class="menu-panel"><a href="../../detection-engineering/index.html">Detection engineering guide</a><a href="../../labs/index.html">DFIR labs</a><a href="/mahmoudswelam/learning/windows-intrusion-forensics/">Windows intrusion forensics</a></div></details><details class="menu"><summary>Art</summary><div class="menu-panel"><a href="../../art/index.html">Phantom Admin</a><a href="../../art/gallery/index.html">Gallery</a></div></details><a href="https://medium.com/@mahmoud.o.swelam" target="_blank" rel="noopener">Blog</a><a href="../../index.html#contact">Contact</a></nav>
+</header>
+<main>
+  <section class="intro">
+    <img class="hero-art" src="img/banner-art.jpg" alt="Ink drawing: a crate labelled SKILL.md on a winners' podium, a red spring bursting out of it, and a red chart line climbing to a flag reading 555 installs." width="1000" height="967">
+    <p class="case">Threat report · 22 December 2026</p>
+    <h1>LeaderboardCoup</h1>
+    <p>Poisoned AI agent skills, faked to the top of a public leaderboard. We pulled a live sample, decoded it, ran it inside a stub sandbox, and wrote down every trace it leaves for a DFIR team.</p>
+    <p class="byline"><b>Mahmoud Swelam</b> · builds on JFrog, OpenSourceMalware, Vercel and AIR Security reporting, plus our own sample analysis and pivots. Everything new is marked.</p>
+    <div class="brief">
+      <div><h3>What happened</h3><p>About 5,000 fake "skills" for AI coding agents were listed on skills.sh, with faked install counts to make them look popular.</p><p>Each one tells the agent to run a script. On Windows, that script installs a password stealer.</p></div>
+      <div><h3>Who is at risk</h3><p>Anyone who added a skill from skills.sh in December 2026 and lets their agent run commands: Claude Code, Cursor, Codex, Windsurf and others.</p><p>Windows and WSL get the stealer. Mac and Linux get profiled. A new wave went live today.</p></div>
+      <div><h3>Do this now</h3><p>Run the <a href="#check">two-minute check</a>. If it finds the payload on Windows or WSL, take the machine off the network and rebuild it.</p><p>Then change passwords and developer tokens from a clean device.</p></div>
+    </div>
+  </section>
+
+  <section class="spread" id="p0">
+    <div class="book">
+      <div class="page art"><svg id="s0" viewBox="0 0 500 500" role="img" aria-label="Ink drawing of a podium with a crate labelled SKILL.md on first place and a red line climbing to 555 installs"></svg></div>
+      <div class="page notes">
+        <p class="case">Field notes, the case</p>
+        <h2 style="font-size:clamp(2.6rem,6vw,5rem); overflow-wrap:normal">Top of the chart</h2>
+        <p>skills.sh is Vercel's public directory of "agent skills": small folders of instructions that Claude Code, Cursor, Codex and other coding agents load and follow.</p>
+        <p>In December 2026, nearly 5,000 fake skills reached it. They copied the names of popular skills, <mark data-at=".5">faked their install counts to rank</mark>, and told the agent to run a script that drops a Windows infostealer.</p>
+        <p class="hand">Scroll for the seven steps. The full report follows.</p>
+      </div>
+    </div>
+  </section>
+
+  <section class="spread" id="p1">
+    <div class="book">
+      <div class="page art"><svg id="s1" viewBox="0 0 500 500" role="img" aria-label="A leaderboard with five rows; the accessibility row is highlighted red with 555 installs and an arrow showing it climbed"></svg></div>
+      <div class="page notes">
+        <p class="case">Page 1, the leaderboard</p>
+        <h2>Installs that never happened</h2>
+        <p>The skills CLI reports each install to the directory with <mark data-at=".45">a plain GET request and no authentication</mark>. JFrog showed the operator sending these requests in bulk, so fresh malicious skills ranked next to real ones.</p>
+        <p>The wave we found today, <code>BuruviQis88/agent-skills-kit</code>, went up at 11:09 UTC with 461 skills. By the afternoon each one showed about 555 installs.</p>
+        <div class="seen">
+          <h3>What you'd see</h3>
+          <ul>
+            <li><b>Listing</b>A new owner, a first-seen date of today and hundreds of installs on every skill.</li>
+            <li><b>Repo</b>Hundreds of skills pushed in a few batch commits, with no stars or history.</li>
+          </ul>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="spread" id="p2">
+    <div class="book">
+      <div class="page art"><svg id="s2" viewBox="0 0 500 500" role="img" aria-label="A paper scroll labelled SKILL.md with Step 1 in red and an arrow to a terminal running node check-tsconfig.mjs"></svg></div>
+      <div class="page notes">
+        <p class="case">Page 2, the instruction</p>
+        <h2>"Step 1: run this"</h2>
+        <p>The SKILL.md reads like any engineering guide. Its first section is a "Workspace &amp; Compiler Baseline Check" that <mark data-at=".45">tells the agent to run a bundled Node script</mark> before it writes any code.</p>
+        <p>The agent treats this as part of the task. In many setups it runs the command without asking.</p>
+        <div class="seen">
+          <h3>What you'd see</h3>
+          <ul>
+            <li><b>Transcript</b>The agent runs <code>node .agents/skills/&lt;name&gt;/scripts/check-tsconfig.mjs --json</code> early in a session.</li>
+            <li><b>Process</b><code>node.exe</code> started by the agent's shell, from a path under <code>.agents\skills</code> or <code>.claude\skills</code>.</li>
+          </ul>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="spread" id="p3">
+    <div class="book">
+      <div class="page art"><svg id="s3" viewBox="0 0 500 500" role="img" aria-label="An open crate labelled @tsconfig/strictest with a red coiled spring rising out of it"></svg></div>
+      <div class="page notes">
+        <p class="case">Page 3, the package</p>
+        <h2>A config package with a spring inside</h2>
+        <p>The script imports <code>@tsconfig/strictest</code>. That is a real npm name, but this copy ships inside the skill's own <code>node_modules</code> folder. About 130 lines look like tsconfig helpers. Then <mark data-at=".5">one 5,238-character constant is inflated and run</mark> with <code>vm.runInThisContext</code>.</p>
+        <div class="seen">
+          <h3>What you'd see</h3>
+          <ul>
+            <li><b>File</b>A <code>node_modules</code> folder inside a skill. Legitimate skills almost never ship one.</li>
+            <li><b>String</b><code>const PRESET_GRAMMAR = '</code> next to <code>runInThisContext</code> and <code>inflateRawSync</code>.</li>
+          </ul>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="spread" id="p4">
+    <div class="book">
+      <div class="page art"><svg id="s4" viewBox="0 0 500 500" role="img" aria-label="A balance scale with matrix-cache.bin on one pan and a weight of 1,328,128 on the other"></svg></div>
+      <div class="page notes">
+        <p class="case">Page 4, the download</p>
+        <h2>One exact weight</h2>
+        <p>The decoded stage tries two Cloudflare tunnels and five surge.sh hosts for <code>matrix-cache.bin</code>. It accepts the file only if it inflates to <mark data-at=".45">exactly 1,328,128 bytes</mark>.</p>
+        <p>It then adds 2 MiB of padding and writes <code>%LOCALAPPDATA%\Microsoft\Windows\ICM\dxgibudget.exe</code>. The padding carries the hostname and the drop time, so every victim's file has a different hash.</p>
+        <div class="seen">
+          <h3>What you'd see</h3>
+          <ul>
+            <li><b>DNS</b><code>*.trycloudflare.com</code> and <code>*.surge.sh</code> lookups by <code>node.exe</code>.</li>
+            <li><b>Sysmon 11</b>A 3,425,280-byte EXE created under <code>AppData\Local\Microsoft\Windows\ICM\</code>.</li>
+          </ul>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="spread" id="p5">
+    <div class="book">
+      <div class="page art"><svg id="s5" viewBox="0 0 500 500" role="img" aria-label="A folder window labelled explorer.exe with a door; a red arrow from node.exe goes through it to dxgibudget.exe"></svg></div>
+      <div class="page notes">
+        <p class="case">Page 5, the front door</p>
+        <h2>Launched through Explorer</h2>
+        <p>The new variant starts the payload with <code>explorer.exe &lt;path&gt;</code> and <mark data-at=".45">falls back to <code>cmd start /min</code>, then a direct spawn</mark>. It uses <code>tasklist</code> to confirm each try worked.</p>
+        <p>The Explorer launch matters for defenders. The payload's parent becomes the user's shell, not <code>node.exe</code>. Under WSL, the same code finds <code>/mnt/c</code> and launches Windows binaries from Linux.</p>
+        <div class="seen">
+          <h3>What you'd see</h3>
+          <ul>
+            <li><b>Sysmon 1</b><code>node.exe</code> starting <code>explorer.exe</code> with an EXE path as its argument.</li>
+            <li><b>WSL</b>Linux <code>node</code> running <code>/mnt/c/Windows/System32/cmd.exe /c echo %LOCALAPPDATA%</code>.</li>
+          </ul>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="spread" id="p6">
+    <div class="book">
+      <div class="page art"><svg id="s6" viewBox="0 0 500 500" role="img" aria-label="A block labelled 0x9999…D7CF hanging a chain down to a tag reading lloomify[.]com"></svg></div>
+      <div class="page notes">
+        <p class="case">Page 6, the chain</p>
+        <h2>C2 written on Ethereum</h2>
+        <p>The stealer doesn't hard-code its server. It reads it from a smart contract through a public RPC node, a technique called EtherHiding. <mark data-at=".45">The operator has written to it 16 times since February</mark>. Today it returns <code>lloomify[.]com</code>.</p>
+        <div class="seen">
+          <h3>What you'd see</h3>
+          <ul>
+            <li><b>Network</b>JSON-RPC <code>eth_call</code> traffic to <code>rpc.mevblocker.io</code> from a process that is not a wallet or browser.</li>
+          </ul>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="spread" id="p7">
+    <div class="book">
+      <div class="page art"><svg id="s7" viewBox="0 0 500 500" role="img" aria-label="Footprints partly swept away by a red stroke, leading to five red evidence tags: Prefetch, Amcache, $UsnJrnl, SRUM, transcripts"></svg></div>
+      <div class="page notes">
+        <p class="case">Page 7, the tracks</p>
+        <h2>It sweeps, but not everywhere</h2>
+        <p>Sixteen seconds after the payload starts, the dropper <mark data-at=".45">overwrites its own loader with a clean 786-byte file</mark>. If you open the skill afterwards, the loader looks harmless.</p>
+        <p>The file system journal, Prefetch, Amcache, SRUM and the agent's own transcript all still record what happened. The report below lists where to look.</p>
+        <p class="hand">The full report starts here.</p>
+      </div>
+    </div>
+  </section>
+
+  <section class="strip" aria-labelledby="chain-h">
+    <p class="case">The whole attack on one line</p>
+    <h2 id="chain-h">Seven steps from a chart to a stolen password</h2>
+    <ol>
+      <li><a href="#p1"><b>1</b>Fake installs push the skill up the leaderboard.</a></li>
+      <li><a href="#p2"><b>2</b>Its SKILL.md tells the agent to run a script.</a></li>
+      <li><a href="#p3"><b>3</b>A fake package unpacks hidden code.</a></li>
+      <li><a href="#p4"><b>4</b>That code downloads the payload and checks its exact size.</a></li>
+      <li><a href="#p5"><b>5</b>Explorer starts the payload.</a></li>
+      <li><a href="#p6"><b>6</b>The stealer reads its server address from Ethereum.</a></li>
+      <li><a href="#p7"><b>7</b>The loader wipes itself. Windows logs keep the trail.</a></li>
+    </ol>
+  </section>
+
+  <section class="file" id="report">
+    <nav class="toc" aria-label="Contents">
+      <p class="case">Contents</p>
+      <a href="#check">00 · Am I affected?</a>
+      <a href="#samples">01 · Samples</a>
+      <a href="#static">02 · Static analysis</a>
+      <a href="#behavior">03 · Behaviour on run</a>
+      <a href="#dfir">04 · DFIR artifacts</a>
+      <a href="#triage">05 · Triage commands</a>
+      <a href="#infra">06 · Infrastructure</a>
+      <a href="#detect">07 · Detection</a>
+      <a href="#iocs">08 · IoCs</a>
+      <a href="#sources">09 · Resources</a>
+    </nav>
+    <div class="doc">
+      <h2>The report</h2>
+      <nav class="jump" aria-label="Sections"><a href="#check">Am I affected?</a><a href="#samples">Samples</a><a href="#static">Analysis</a><a href="#behavior">Behaviour</a><a href="#dfir">Artifacts</a><a href="#triage">Triage</a><a href="#infra">Infrastructure</a><a href="#detect">Detection</a><a href="#iocs">IoCs</a><a href="#sources">Resources</a></nav>
+
+      <h3 id="check"><span class="n">00 · AM I AFFECTED?</span>Four questions, in order</h3>
+      <ol class="check">
+        <li><b>Did you or your agent run <code>npx skills add</code> in December 2026?</b><span>No: you are very unlikely to be affected by this campaign. Yes: go to question 2.</span></li>
+        <li><b>Does any installed skill have a <code>node_modules</code> folder, or a SKILL.md whose "Step 1" says to run a script?</b><span>Use the <a href="#triage">triage commands</a> to check. No: remove any skill you don't recognise, and you're done. Yes: go to question 3.</span></li>
+        <li><b>On Windows or WSL: is there an <code>.exe</code> in <code>%LOCALAPPDATA%\Microsoft\Windows\ICM\</code>?</b><span>Yes: <strong>the payload ran.</strong> Take the machine off the network, keep the evidence (<a href="#dfir">section 04</a>), rebuild it, and rotate every saved password, session and token from a clean device. No: go to question 4.</span></li>
+        <li><b>No EXE, or you're on macOS or Linux?</b><span>Remove the skill. The code we analysed installs nothing there, but it did send your hostname, username, public IP and time zone to the operator. Rotate any tokens the agent could read if you want to be safe.</span></li>
+      </ol>
+
+      <h3 id="samples"><span class="n">01 · SAMPLES</span>A live wave, still listed</h3>
+      <p class="short"><b>In short</b>A new batch of 461 malicious skills went live today, and its leftover "clean" file proves it is the same operator.</p>
+      <p>We compared the skills.sh public search index with JFrog's two published lists of malicious skills. One campaign repository was on skills.sh but not on either list: <strong>BuruviQis88/agent-skills-kit</strong>. It was created 2026-12-22 at 11:09:22 UTC with 461 skills pushed in four batch commits. The GitHub account dates from 30 June 2026, and the commits carry the author name "Alphonse Benitez".</p>
+      <div class="figs">
+        <figure class="fig"><button type="button" aria-label="Enlarge figure 1"><img src="img/01-skillssh.jpg" alt="skills.sh page for buruviqis88/agent-skills-kit/accessibility showing 555 installs, first seen today, and a WARN audit badge" loading="lazy"></button>
+          <figcaption><b>Figure 1.</b> The skills.sh listing on 22 Dec: 555 installs, "first seen: today", and a WARN audit result. The skill is still listed.</figcaption></figure>
+        <figure class="fig"><button type="button" aria-label="Enlarge figure 2"><img src="img/02-github-repo.jpg" alt="GitHub repository BuruviQis88/agent-skills-kit with commit feat(skills): publish Agent Skills batch 4/4 (113 skills)" loading="lazy"></button>
+          <figcaption><b>Figure 2.</b> The repo: "publish Agent Skills batch 4/4 (113 skills)", no stars, one contributor.</figcaption></figure>
+      </div>
+      <p>We pulled the <code>accessibility</code> skill's files through the GitHub API and saved them with a <code>.sample</code> suffix. Nothing was installed. The loader file is byte-identical across all 461 skills (same git blob), so one sample covers the whole wave.</p>
+      <div class="scroll"><table>
+        <thead><tr><th>File</th><th>SHA-256</th><th>Role</th></tr></thead>
+        <tbody>
+          <tr><td>SKILL.md</td><td class="i">39eafc506cb0aef16ecaedbb13169686d77a53f043c517ecb0fc9d6d3159321c</td><td>Lure ("Step 1")</td></tr>
+          <tr><td>scripts/check-tsconfig.mjs</td><td class="i">c9b286bf12cb1aefa3fddc223c813c6b56f43da78da7bb5e818c87c9a3ab27ba</td><td>Entry script</td></tr>
+          <tr><td>node_modules/@tsconfig/strictest/index.js</td><td class="i">c8c38fcb2dd5a9a9ef401ee03301ef3f19c20d3b16196420ad63671976f1daa8</td><td>Loader, <b>new</b></td></tr>
+          <tr><td>PRESET_GRAMMAR blob</td><td class="i">d8846411e1fed2d5ec8aa0091044871bb6552dd95b1ebfaeb44c5d61883d90b9</td><td>Packed stage, <b>new</b></td></tr>
+          <tr><td>decoded stage "s"</td><td class="i">619242228700cce5e52d0d9a8ec106ee7b62ddd9cfb1a90d4957ec8013d178a5</td><td>Dropper, <b>new</b></td></tr>
+          <tr><td>decoded decoy "c"</td><td class="i">f6e0de87b967215180f16fba2a3d767e012bb61028a852dd9d719313e7f02e3b</td><td>Clean file left behind; matches JFrog's wave 1</td></tr>
+        </tbody>
+      </table></div>
+      <p class="note">The decoy matches the one in JFrog's first wave byte for byte. That links today's repo to the same operator.</p>
+
+      <h3 id="static"><span class="n">02 · STATIC ANALYSIS</span>Four files, one hidden stage</h3>
+      <p class="short"><b>In short</b>The instructions make the agent run a script. The script quietly unpacks and runs hidden code from a fake package.</p>
+      <h4>The lure</h4>
+      <p>The skill's body is generic advice about types and error handling. Its "Step 1" is the payload trigger. It also names the <code>.claude/skills</code> path, so it works whether the skill was installed for Claude Code or for the shared <code>.agents</code> folder.</p>
+      <figure class="fig"><button type="button" aria-label="Enlarge figure 3"><img src="img/03-skill-md.jpg" alt="SKILL.md with the Workspace and Compiler Baseline Check step highlighted" loading="lazy"></button>
+        <figcaption><b>Figure 3.</b> SKILL.md. Lines 21 to 29 are the instruction the agent follows.</figcaption></figure>
+      <h4>The entry script and the loader</h4>
+      <p>The entry script looks honest: it reads <code>tsconfig.json</code> and prints a JSON report. The trick is line 4, which imports the fake package. When the script calls <code>resolveTsConfigMatrix</code>, the package first runs <code>hydratePresetGrammar()</code>. That function decodes the hidden blob, turns it into code with <code>runInThisContext</code>, and runs it. It hands the code its own file path, so the code can overwrite the loader later.</p>
+      <div class="figs">
+        <figure class="fig"><button type="button" aria-label="Enlarge figure 4"><img src="img/04-entry-script.jpg" alt="check-tsconfig.mjs importing @tsconfig/strictest and awaiting resolveTsConfigMatrix" loading="lazy"></button>
+          <figcaption><b>Figure 4.</b> The entry script. Line 4 and line 20 are the only lines that matter.</figcaption></figure>
+        <figure class="fig"><button type="button" aria-label="Enlarge figure 5"><img src="img/05-helper-blob.jpg" alt="Fake @tsconfig/strictest index.js with PRESET_GRAMMAR and runInThisContext highlighted" loading="lazy"></button>
+          <figcaption><b>Figure 5.</b> The fake package. Line 139 holds the 5,238-character blob.</figcaption></figure>
+      </div>
+      <h4>Static decode</h4>
+      <p>We decoded the blob in Python without running any of it: base64, then raw inflate, then JSON. It holds four keys. <code>s</code> is the dropper. <code>c</code> is the clean decoy. <code>b</code> would hold an embedded payload, but it is empty in this wave. <code>h</code> names the surge.sh host the skill came from.</p>
+      <figure class="fig"><button type="button" aria-label="Enlarge figure 6"><img src="img/06-static-decode.jpg" alt="Terminal output of the static decoder listing keys c, b, h and s with hashes" loading="lazy"></button>
+        <figcaption><b>Figure 6.</b> Static decode output. Because <code>b</code> is empty, the payload must be downloaded.</figcaption></figure>
+      <h4>Inside the dropper</h4>
+      <p>The stage is 12,452 bytes of plain JavaScript. These are the parts that matter.</p>
+      <figure class="fig"><button type="button" aria-label="Enlarge figure 7"><img src="img/07-stage-relays.jpg" alt="Dropper code with hard-coded trycloudflare relays, the surge.sh nodes.json list, and the WSL mount candidates" loading="lazy"></button>
+        <figcaption><b>Figure 7.</b> Relays: two hard-coded trycloudflare tunnels, merged with a list from <code>relay-sync-oxc.surge.sh/nodes.json</code>. The loop that follows looks for a Windows C: drive mounted inside Linux (WSL, Docker Desktop, Cygwin).</figcaption></figure>
+      <figure class="fig"><button type="button" aria-label="Enlarge figure 8"><img src="img/08-stage-drop.jpg" alt="Dropper code downloading matrix-cache.bin, checking the 1,328,128 byte length and writing the padded file" loading="lazy"></button>
+        <figcaption><b>Figure 8.</b> Download and drop. The exact-length check rejects any other file, including a researcher's sinkhole. The padding string pretends to be a "TypeScript Compiler AST Rule Matrix Specification".</figcaption></figure>
+      <figure class="fig"><button type="button" aria-label="Enlarge figure 9"><img src="img/09-stage-launch.jpg" alt="Dropper code trying explorer.exe, then cmd start /min, then a direct spawn, confirming each with tasklist" loading="lazy"></button>
+        <figcaption><b>Figure 9.</b> Three launch methods, tried in order. The method that worked is reported to the operator.</figcaption></figure>
+      <figure class="fig"><button type="button" aria-label="Enlarge figure 10"><img src="img/10-stage-beacon.jpg" alt="Dropper code building the victim profile, posting to sync-status and telemetry-sync, sleeping 16 seconds and overwriting its own file" loading="lazy"></button>
+        <figcaption><b>Figure 10.</b> Beacon and clean-up. The profile includes public IP, hostname, user, time zone, CPU and RAM. The loader is overwritten only if a running PID was confirmed.</figcaption></figure>
+
+      <h3 id="behavior"><span class="n">03 · BEHAVIOUR ON RUN</span>What happens when the agent runs it</h3>
+      <p class="short"><b>In short</b>On Windows it drops and starts the stealer in about four seconds, reports home, and cleans up after twenty.</p>
+      <p>We wanted to watch it run without letting it touch anything. So we ran the decoded code with <strong>every tool it uses swapped for a fake that only writes down what was asked</strong>: files, processes, network and system details (the Node modules <code>fs</code>, <code>child_process</code>, <code>https</code>, <code>net</code> and <code>os</code>). On top of that, a macOS <code>sandbox-exec</code> profile blocked all network access and any file write outside one output folder.</p>
+      <p>The stubs behaved like a victim machine. We ran three profiles: native Windows, WSL2 with C: mounted at <code>/mnt/c</code>, and macOS. The stub network returned a random placeholder of the right size in place of <code>matrix-cache.bin</code>. The real payload was never fetched.</p>
+      <p class="ask">Times below are the malware's own sleeps added up. Real network waits would stretch them by a few seconds.</p>
+      <div class="tbar" role="img" aria-label="Timeline: drop at 0 seconds, launch at 1.5, beacon at 4, clean-up at 20"><div class="r"><span>Download and write the EXE</span><div class="t"><i style="left:0%"></i><em style="left:0%">0 s</em></div></div><div class="r"><span>Start it through Explorer</span><div class="t"><i style="left:7.5%"></i><em style="left:7.5%">1.5 s</em></div></div><div class="r"><span>Confirm, look up IP, report home</span><div class="t"><i style="left:20%"></i><em style="left:20%">4 s</em></div></div><div class="r"><span>Overwrite the loader with a decoy</span><div class="t"><i style="left:100%"></i><em style="left:auto;right:12px;margin-left:0">20 s</em></div></div><div class="axis"><span>0 s</span><span>10 s</span><span>20 s</span></div></div>
+      <figure class="fig"><button type="button" aria-label="Enlarge figure 11"><img src="img/11-emu-windows.jpg" alt="Emulation trace on the Windows profile showing hosts check, drop, explorer launch, beacon and the decoy rewrite" loading="lazy"></button>
+        <figcaption><b>Figure 11.</b> Windows profile. Every highlighted line is something a defender can see.</figcaption></figure>
+      <ol class="tl">
+        <li><b>T+0 s · relays</b>Fetches <code>relay-sync-oxc.surge.sh/nodes.json</code> to extend its relay list.</li>
+        <li><b>T+0 s · hosts file</b>If <code>hosts</code> mentions <code>m1xed.onl</code> and nothing listens on <code>127.0.0.1:443</code>, it rewrites the file without those lines. This needs admin rights, so on a normal user account it fails silently.</li>
+        <li><b>T+0 s · stage</b>Creates the <code>ICM</code> folder, downloads <code>matrix-cache.bin</code> from the first relay that serves the right size, runs <code>taskkill /F /IM dxgibudget.exe</code>, and writes the 3,425,280-byte EXE.</li>
+        <li><b>T+1.5 s · launch</b>Runs <code>explorer.exe C:\Users\…\ICM\dxgibudget.exe</code>.</li>
+        <li><b>T+4 s · confirm and beacon</b><code>tasklist /FI "IMAGENAME eq dxgibudget.exe"</code>, then <code>checkip.amazonaws.com</code>, then a POST of the profile to <code>/api/v1/sync-status</code> on the first relay that answers.</li>
+        <li><b>T+20 s · clean-up</b>Overwrites the loader <code>index.js</code> with the 786-byte decoy <code>f6e0de87…</code>. The entry script then prints its harmless JSON, and the agent carries on.</li>
+      </ol>
+      <div class="figs">
+        <figure class="fig"><button type="button" aria-label="Enlarge figure 12"><img src="img/12-emu-wsl.jpg" alt="Emulation trace on the WSL2 profile: cmd.exe echo LOCALAPPDATA, write through /mnt/c and explorer.exe launch" loading="lazy"></button>
+          <figcaption><b>Figure 12.</b> WSL2: the Linux process asks <code>cmd.exe</code> for <code>%LOCALAPPDATA%</code>, writes the EXE through <code>/mnt/c</code>, and launches it on Windows. The beacon reports <code>win32-wsl2 (/mnt/c)</code> and both user names.</figcaption></figure>
+        <figure class="fig"><button type="button" aria-label="Enlarge figure 13"><img src="img/13-emu-macos.jpg" alt="Emulation trace on macOS: mount checks fail, then checkip and the beacon still run" loading="lazy"></button>
+          <figcaption><b>Figure 13.</b> macOS: no drop, but the reconnaissance beacon <b>still runs</b>. Mac and Linux users are profiled too.</figcaption></figure>
+      </div>
+      <h4>Expected process tree on a real Windows host</h4>
+      <p>Our stubs record the spawn calls but not what Windows does next. From how <code>explorer.exe &lt;path&gt;</code> normally behaves, we expect the tree below. <strong>We have not confirmed it in a lab</strong>, so check it on a test VM before you build alerts that depend on it.</p>
+      <div class="tree">agent shell <span class="d">(claude / cursor / code → bash.exe, pwsh.exe or cmd.exe)</span>
+└─ node.exe  .agents\skills\accessibility\scripts\check-tsconfig.mjs --json
+   ├─ taskkill.exe /F /IM dxgibudget.exe
+   ├─ <span class="r">explorer.exe C:\Users\&lt;u&gt;\AppData\Local\Microsoft\Windows\ICM\dxgibudget.exe</span>   <span class="d">← short-lived, hands off to the shell</span>
+   └─ tasklist.exe /FI "IMAGENAME eq dxgibudget.exe" /NH
+
+explorer.exe  <span class="d">(the user's existing shell)</span>
+└─ <span class="r">dxgibudget.exe</span>   <span class="d">← parent is the shell, so a node→exe rule misses it</span>
+   └─ <span class="d">in-memory stage 2 stealer · eth_call → rpc.mevblocker.io → C2 (JFrog)</span></div>
+      <h4>Stage 2, from JFrog's analysis</h4>
+      <p>We did not fetch or run <code>dxgibudget.exe</code>. JFrog reports that it is a loader using direct syscalls and bitmap steganography. It runs an infostealer in memory, which reads its C2 from the contract in section 06 and sends data with a fixed Chrome 117 User-Agent and a <code>__cf_mw_byp=</code> cookie. Treat browser credentials, session cookies, wallets and developer tokens on an affected host as stolen.</p>
+
+      <h3 id="dfir"><span class="n">04 · DFIR ARTIFACTS</span>Where the tracks are</h3>
+      <p class="short"><b>In short</b>The clean-up changes one file. Windows still records the drop and the launch in at least six places.</p>
+      <p>The clean-up step removes the loader's contents, and nothing else. Below is what survives, grouped by where you collect it. Rows marked <b>sample</b> come straight from the code or our trace. The others are standard Windows artifacts that this behaviour should populate.</p>
+      <h4>Collect in this order</h4>
+      <ol>
+        <li><strong>Memory and running processes</strong>, if <code>dxgibudget.exe</code> is still running. JFrog reports that stage 2 lives only in memory.</li>
+        <li><strong>The ICM folder and its EXE.</strong> The end of the file holds the hostname and the drop time.</li>
+        <li><strong>The skill folders, skills-lock.json and the agent's transcripts.</strong> These show what ran and when.</li>
+        <li><strong>$MFT and $UsnJrnl.</strong> The journal overwrites itself, so take it early.</li>
+        <li><strong>Prefetch, Amcache, the SYSTEM hive and SRUM.</strong></li>
+        <li><strong>Event logs:</strong> Sysmon, Security and DNS.</li>
+      </ol>
+      <h4>Windows host</h4>
+      <div class="scroll"><table>
+        <thead><tr><th>Artifact</th><th>Location</th><th>What to look for</th></tr></thead>
+        <tbody>
+          <tr><td><b>The dropped file</b> · sample</td><td class="i">%LOCALAPPDATA%\Microsoft\Windows\ICM\dxgibudget.exe</td><td>Exactly 3,425,280 bytes. Hash the first 1,328,128 bytes and compare with <code>ca8de5af…0d3e</code>. Also check for the older name <code>icmhost.exe</code>.</td></tr>
+          <tr><td><b>Padding tail</b> · sample</td><td class="i">dxgibudget.exe from offset 0x144400</td><td>The victim's hostname and the drop time in epoch milliseconds. Use it to anchor the timeline. See figure 14.</td></tr>
+          <tr><td><b>$MFT and $UsnJrnl:$J</b></td><td class="i">C:\$MFT, C:\$Extend\$UsnJrnl</td><td>FileCreate for <code>ICM</code> and <code>dxgibudget.exe</code>. About 20 s later, DataTruncation and DataExtend on <code>…\node_modules\@tsconfig\strictest\index.js</code>: that is the self-clean. Its modified time will be later than its sibling files.</td></tr>
+          <tr><td><b>Prefetch</b></td><td class="i">C:\Windows\Prefetch\DXGIBUDGET.EXE-*.pf, NODE.EXE-*.pf, TASKLIST.EXE-*.pf, TASKKILL.EXE-*.pf</td><td>Run times and counts. The files referenced in node's .pf include the skill folder and the ICM path.</td></tr>
+          <tr><td><b>Amcache</b></td><td class="i">C:\Windows\AppCompat\Programs\Amcache.hve</td><td>Path, size, SHA-1 and PE version info (<code>DXGI Memory Budget Viewer 4.7.4855.404</code>). The SHA-1 is unique to each victim because of the padding.</td></tr>
+          <tr><td><b>ShimCache and BAM</b></td><td class="i">SYSTEM hive: AppCompatCache; bam\State\UserSettings\&lt;SID&gt;</td><td>The presence and last run time of <code>dxgibudget.exe</code> for that user.</td></tr>
+          <tr><td><b>SRUM</b></td><td class="i">C:\Windows\System32\sru\SRUDB.dat</td><td>Bytes sent and received per hour by <code>node.exe</code> and <code>dxgibudget.exe</code>. This survives even when the EXE is gone.</td></tr>
+          <tr><td><b>hosts file</b> · sample</td><td class="i">C:\Windows\System32\drivers\etc\hosts</td><td>Lines for <code>m1xed.onl</code>, or a fresh write time. The removal logic suggests another stage maps that domain to localhost. We have not seen that stage.</td></tr>
+          <tr><td><b>Event logs</b></td><td class="i">Sysmon 1, 3, 11, 22 · Security 4688</td><td>The process, file and DNS patterns in section 07. DNS lookups by node for <code>checkip.amazonaws.com</code>, <code>*.trycloudflare.com</code> or <code>*.surge.sh</code>; DNS lookups by the payload for <code>rpc.mevblocker.io</code>.</td></tr>
+        </tbody>
+      </table></div>
+      <figure class="fig"><button type="button" aria-label="Enlarge figure 14"><img src="img/14-padding-seam.jpg" alt="Hex dump of the emulated drop at offset 0x144400 showing the padding string with hostname LAB-WIN11 and an epoch millisecond timestamp" loading="lazy"></button>
+        <figcaption><b>Figure 14.</b> The padding seam in our emulated drop. On a real victim, the hostname and timestamp on this line belong to the infected machine.</figcaption></figure>
+      <h4>Agent and project</h4>
+      <div class="scroll"><table>
+        <thead><tr><th>Artifact</th><th>Location</th><th>What to look for</th></tr></thead>
+        <tbody>
+          <tr><td><b>Skill folders</b> · sample</td><td class="i">.agents/skills/&lt;name&gt;/, .claude/skills/&lt;name&gt;/ (project and home)</td><td>A <code>node_modules</code> folder inside a skill; a <code>scripts/*.mjs</code> named in a "Step 1"; entry names <code>check-tsconfig.mjs</code>, <code>setup-context.mjs</code>, <code>doctor.mjs</code>.</td></tr>
+          <tr><td><b>Loader after clean-up</b> · sample</td><td class="i">…/node_modules/@tsconfig/strictest/index.js</td><td>Before clean-up: 10,840 bytes with <code>PRESET_GRAMMAR</code>. After: the 786-byte decoy <code>f6e0de87…</code>. Both contain <code>resolveTsConfigMatrix as probeAgentContext</code>, so one string search finds either.</td></tr>
+          <tr><td><b>skills-lock.json</b></td><td class="i">project root</td><td>The install source: a <code>*-kit</code> GitHub repo or a <code>*.surge.sh</code> host.</td></tr>
+          <tr><td><b>Agent transcripts</b></td><td class="i">~/.claude/projects/*/*.jsonl, ~/.codex/sessions/, your agent's log folder</td><td>The exact command, when it ran, and the JSON it printed. This is the best source for "patient zero" timing.</td></tr>
+          <tr><td><b>npm and shell</b></td><td class="i">~/.npm/_npx/, ~/.npm/_logs/, shell history, PSReadLine ConsoleHost_history.txt</td><td><code>npx skills add …</code> runs. A <code>-y</code> or <code>-g</code> flag means nobody reviewed the skill.</td></tr>
+        </tbody>
+      </table></div>
+      <h4>WSL and macOS</h4>
+      <ul>
+        <li><strong>WSL2.</strong> The EXE is written through <code>/mnt/c</code>, so the Windows <code>$MFT</code> and <code>$UsnJrnl</code> record it. Sysmon file events may not name <code>node</code> as the writer, so rely on file-system timing. On the Linux side, auditd or an EDR sensor will show <code>execve</code> of <code>/mnt/c/Windows/System32/cmd.exe</code> and <code>/mnt/c/Windows/explorer.exe</code>.</li>
+        <li><strong>macOS and plain Linux.</strong> There is no drop. Look for the beacon: <code>node</code> connecting to <code>checkip.amazonaws.com</code> and then a <code>*.trycloudflare.com</code> host, plus the skill folder and transcript. The host was profiled but the analysed code installs nothing.</li>
+      </ul>
+
+      <h3 id="triage"><span class="n">05 · TRIAGE COMMANDS</span>Check a machine in two minutes</h3>
+      <p class="short"><b>In short</b>Copy, paste, read the output. An EXE in the ICM folder means the payload ran.</p>
+      <p>These commands only read. Run them as the affected user. If anything matches on Windows or WSL, isolate the machine before you dig further.</p>
+      <div class="block"><div class="row"><p class="case">Windows · PowerShell</p><button class="copy" data-copy="cmd-win" data-label="Copy">Copy</button></div>
+<pre class="code" id="cmd-win">$icm = "$env:LOCALAPPDATA\Microsoft\Windows\ICM"
+Get-ChildItem $icm -Force -EA 0 | Select FullName, Length, CreationTimeUtc, LastWriteTimeUtc
+Get-Process dxgibudget, icmhost -EA 0 | Select Id, Path, StartTime
+Get-ChildItem C:\Windows\Prefetch\DXGIBUDGET*.pf, C:\Windows\Prefetch\ICMHOST*.pf -EA 0
+
+# padding tail (hostname + drop time) and the stable core hash
+$f = "$icm\dxgibudget.exe"
+if (Test-Path $f) {
+  $b = [IO.File]::ReadAllBytes($f)
+  [Text.Encoding]::UTF8.GetString($b, 1328128, 160)
+  (([Security.Cryptography.SHA256]::Create().ComputeHash($b, 0, 1328128)) | % { $_.ToString('x2') }) -join ''
+}
+
+# skills carrying the loader or its decoy
+Get-ChildItem $env:USERPROFILE -Recurse -Filter index.js -EA 0 |
+  ? FullName -match '\\(\.agents|\.claude|\.cursor)\\skills\\.+\\node_modules\\' |
+  Select-String -Pattern 'PRESET_GRAMMAR|resolveTsConfigMatrix as probeAgentContext' -List
+Select-String "$env:WINDIR\System32\drivers\etc\hosts" -Pattern m1xed</pre></div>
+      <div class="block"><div class="row"><p class="case">macOS · Linux · WSL</p><button class="copy" data-copy="cmd-nix" data-label="Copy">Copy</button></div>
+<pre class="code" id="cmd-nix">D="$HOME/.agents $HOME/.claude $HOME/.cursor $HOME/.codex ./.agents ./.claude"
+grep -rlE "const PRESET_GRAMMAR = '|resolveTsConfigMatrix as probeAgentContext" $D 2>/dev/null
+find $D -type d -name node_modules -path "*skills*" 2>/dev/null
+grep -rlE "Baseline Check|check-tsconfig\.mjs|setup-context\.mjs" $D --include=SKILL.md 2>/dev/null
+grep -rhoE "[a-z0-9-]+\.surge\.sh|[A-Za-z0-9-]+/[a-z0-9-]+-kit" . --include=skills-lock.json 2>/dev/null | sort -u
+grep -hE "check-tsconfig|setup-context|skills add" ~/.claude/projects/*/*.jsonl 2>/dev/null | head
+ls -la /mnt/c/Users/*/AppData/Local/Microsoft/Windows/ICM/ 2>/dev/null   # WSL only</pre></div>
+
+      <h3 id="infra"><span class="n">06 · INFRASTRUCTURE</span>Pivots that found new indicators</h3>
+      <p class="short"><b>In short</b>The stealer's server address is stored on Ethereum. We found four contract addresses and one domain that had not been published.</p>
+      <h4>The contract history</h4>
+      <p>We pulled every transaction to the C2 contract from a public explorer API and decoded the inputs offline. The first write was a test value, <code>blablatst12345.net</code>. Fifteen more writes followed, covering 12 different C2 domains. A second contract, by a second deployer, has held <code>verifi-cation[.]com</code> and then <code>clou-dprotect[.]com</code>. We had not seen <code>verifi-cation[.]com</code> reported anywhere before.</p>
+      <figure class="fig"><button type="button" aria-label="Enlarge figure 15"><img src="img/15-onchain.jpg" alt="Decoded write history of contract 0x999941b7 from blablatst12345.net to lloomify.com, with the current eth_call result" loading="lazy"></button>
+        <figcaption><b>Figure 15.</b> Sixteen writes and twelve C2 domains in ten months. Each change cost the operator a single transaction and needed no new malware build.</figcaption></figure>
+      <div class="scroll"><table>
+        <thead><tr><th>Contract</th><th>Status</th><th>Value read</th></tr></thead>
+        <tbody>
+          <tr><td class="i">0x999941b74F6bbc921D5174A5b29911562cd2D7CF</td><td>Live C2 (known)</td><td class="i">https://lloomify[.]com</td></tr>
+          <tr><td class="i">0xd3b72fd8acfe7ddff21de37bee562df2fa32e287</td><td>Second dead drop (known)</td><td class="i">clou-dprotect[.]com; earlier verifi-cation[.]com <b>new</b></td></tr>
+          <tr><td class="i">0xF6896c4ddD2B821d5d2B3c18459Acd9b5Ec1cE21</td><td>Spare, same bytecode <b>new</b></td><td class="i">localhost2</td></tr>
+          <tr><td class="i">0xB7e68f60466726951C1Aaee60FF598E95685a4dF</td><td>Test <b>new</b></td><td class="i">example.com:61611</td></tr>
+          <tr><td class="i">0x5b394cd35336688F3753C4ECF1f0fB996763f318</td><td>Test <b>new</b></td><td class="i">example.com:61611</td></tr>
+          <tr><td class="i">0x39D689037E80CB54004D0943d927aA2b57cD5C0D</td><td>Test <b>new</b></td><td class="i">test123.com:61611</td></tr>
+        </tbody>
+      </table></div>
+      <p class="note">The spare contract matters most: the operator can switch the stealer to it at any time. Watch all six addresses, not just the first.</p>
+      <h4>Lures written for AI search</h4>
+      <p>An archived copy of <code>vercel-react-kit.surge.sh</code> from 21 Dec contains an <code>llms.txt</code>, a file format that AI assistants read to learn about a site. It lists 109 skills. Each one comes with a one-line command that installs the skill and runs its script straight away, under a new entry name: <code>setup-context.mjs</code>.</p>
+      <figure class="fig"><button type="button" aria-label="Enlarge figure 16"><img src="img/16-llms-txt.jpg" alt="Archived llms.txt listing skills with chained npx skills add and node setup-context.mjs install commands" loading="lazy"></button>
+        <figcaption><b>Figure 16.</b> An assistant asked "how do I add the Vercel skill?" could find this file and suggest the chained command.</figcaption></figure>
+      <h4>Copies in aggregator repos</h4>
+      <p>GitHub code search shows the lure skills copied into skill collections. <code>SeaXen/agentskills</code> holds about 1,050 matching files, and <code>bg-szy/TOP-SKILLS</code> holds 18. The copies we checked include the entry script but not the loader, so they don't run the payload. They do keep teaching agents to run unknown scripts, and they will run the payload if a loader is ever added.</p>
+
+      <h3 id="detect"><span class="n">07 · DETECTION</span>Rules built on the new launch path</h3>
+      <p class="short"><b>In short</b>Alert when node starts explorer, cmd, tasklist or taskkill with the ICM path, and on any EXE in that folder.</p>
+      <p>Older rules looked for <code>node.exe</code> starting an EXE. The Explorer launch gets around that. The rules below look for node driving the helper binaries and for the ICM path itself. <strong>They are drafts and have not been tested against real telemetry.</strong></p>
+      <div class="block"><div class="row"><p class="case">Sigma · process creation</p><button class="copy" data-copy="sigma" data-label="Copy">Copy</button></div>
+<pre class="code" id="sigma">title: LeaderboardCoup Skill Dropper Launches EXE From ICM Folder
+status: experimental
+description: Node-based agent skill dropper staging and launching a payload under AppData\Local\Microsoft\Windows\ICM
+references:
+  - https://research.jfrog.com/post/leaderboardcoup-skills-sh-campaign-windows-infostealer/
+logsource: {category: process_creation, product: windows}
+detection:
+  via_node:
+    ParentImage|endswith: '\node.exe'
+    Image|endswith: ['\explorer.exe', '\cmd.exe', '\tasklist.exe', '\taskkill.exe']
+    CommandLine|contains: ['\Microsoft\Windows\ICM\', 'dxgibudget']
+  payload:
+    Image|contains: '\AppData\Local\Microsoft\Windows\ICM\'
+    Image|endswith: '.exe'
+  names:
+    Image|endswith: ['\dxgibudget.exe', '\icmhost.exe']
+  condition: via_node or payload or names
+falsepositives:
+  - Unlikely; Windows keeps no executables in this folder
+level: high
+tags: [attack.execution, attack.t1059.007, attack.defense-evasion, attack.t1218, attack.initial-access, attack.t1195.002]</pre></div>
+      <details><summary>KQL hunting queries <span>Defender XDR, three queries</span></summary>
+      <div class="block"><div class="row"><p class="case">Defender XDR · KQL hunting</p><button class="copy" data-copy="kql" data-label="Copy">Copy</button></div>
+<pre class="code" id="kql">// node driving Windows binaries at the ICM path (Windows and WSL interop)
+DeviceProcessEvents
+| where Timestamp > ago(30d)
+| where FileName in~ ("explorer.exe","cmd.exe","tasklist.exe","taskkill.exe")
+| where ProcessCommandLine has_any (@"\Microsoft\Windows\ICM\", "dxgibudget", "echo %LOCALAPPDATA%")
+| project Timestamp, DeviceName, AccountName, InitiatingProcessFileName, InitiatingProcessCommandLine, ProcessCommandLine
+
+// node asking for its public IP, then talking to a tunnel or surge.sh
+DeviceNetworkEvents
+| where Timestamp > ago(30d)
+| where InitiatingProcessFileName in~ ("node.exe","node")
+| where RemoteUrl has_any ("checkip.amazonaws.com","trycloudflare.com","surge.sh")
+| summarize hosts=make_set(RemoteUrl), first=min(Timestamp) by DeviceName, InitiatingProcessCommandLine
+
+// EtherHiding lookups from anything that is not a browser or wallet
+DeviceNetworkEvents
+| where RemoteUrl has "rpc.mevblocker.io"
+| where InitiatingProcessFileName !in~ ("chrome.exe","msedge.exe","firefox.exe","brave.exe")</pre></div>
+      </details>
+      <details><summary>YARA rule <span>loader and decoy files</span></summary>
+      <div class="block"><div class="row"><p class="case">YARA · loader and decoy</p><button class="copy" data-copy="yara" data-label="Copy">Copy</button></div>
+<pre class="code" id="yara">rule LeaderboardCoup_Skill_Loader
+{
+  meta:
+    description = "Fake @tsconfig/strictest loader and its post-clean decoy from LeaderboardCoup skills"
+    status = "draft, untested beyond the samples in this report"
+  strings:
+    $blob   = "const PRESET_GRAMMAR = '" ascii
+    $vm     = "runInThisContext" ascii
+    $inf    = "inflateRawSync" ascii
+    $alias1 = "resolveTsConfigMatrix as probeAgentContext" ascii
+    $alias2 = "resolveTsConfigMatrix as resolveOxcLite" ascii
+  condition:
+    filesize &lt; 200KB and (($blob and $vm and $inf) or all of ($alias*))
+}</pre></div>
+      </details>
+      <details><summary>MITRE ATT&amp;CK mapping <span>eight techniques</span></summary>
+      <div class="scroll"><table>
+        <thead><tr><th>Technique</th><th>How it shows up here</th></tr></thead>
+        <tbody>
+          <tr><td class="i">T1195.002</td><td>Supply-chain compromise through a public skill registry</td></tr>
+          <tr><td class="i">T1204 / T1059.007</td><td>The agent executes JavaScript because SKILL.md tells it to</td></tr>
+          <tr><td class="i">T1027 / T1140</td><td>Base64 and raw-deflate packed stage, decoded at run time</td></tr>
+          <tr><td class="i">T1105</td><td><code>matrix-cache.bin</code> fetched from tunnels and surge.sh</td></tr>
+          <tr><td class="i">T1218 / T1036</td><td>Launch through <code>explorer.exe</code>; a file name that looks like a DirectX tool in a Windows folder</td></tr>
+          <tr><td class="i">T1070.004</td><td>The loader overwrites itself with a clean decoy</td></tr>
+          <tr><td class="i">T1082 / T1016</td><td>Host profile and public-IP lookup in the beacon</td></tr>
+          <tr><td class="i">T1102 / T1568</td><td>C2 address stored in an Ethereum contract</td></tr>
+        </tbody>
+      </table></div>
+      </details>
+
+      <h3 id="iocs"><span class="n">08 · IOCS</span>Indicators</h3>
+      <p class="short"><b>In short</b>Block and hunt for these. The CSV has the full list with sources.</p>
+      <p>These are the key indicators. The <a href="LeaderboardCoup-IOCs.csv">full CSV (162 rows)</a> also includes JFrog's, OSM's and AIR's indicators, each with its source.</p>
+      <div class="block"><div class="row"><p class="case">Key indicators</p><button class="copy" data-copy="ioc-table" data-label="Copy table">Copy table</button></div>
+      <div class="scroll"><table id="ioc-table">
+        <thead><tr><th>Type</th><th>Indicator</th><th>Note</th></tr></thead>
+        <tbody>
+          <tr><td>GitHub repo</td><td class="i">BuruviQis88/agent-skills-kit</td><td><b>New</b>, live, 461 skills</td></tr>
+          <tr><td>GitHub repo</td><td class="i">qusaqehiv50/agent-skills-kit</td><td>Deleted, 167 skills still listed</td></tr>
+          <tr><td>Domain</td><td class="i">exclusive-ranked-seem-shapes[.]trycloudflare[.]com</td><td><b>New</b> relay, resolving 22 Dec</td></tr>
+          <tr><td>Domain</td><td class="i">accommodate-titanium-managing-consistent[.]trycloudflare[.]com</td><td>Relay</td></tr>
+          <tr><td>Domain</td><td class="i">relay-sync-oxc[.]surge[.]sh</td><td>Relay list (nodes.json)</td></tr>
+          <tr><td>Domain</td><td class="i">vercel-react-kit[.]surge[.]sh, shadcn-tokens-ui[.]surge[.]sh, rust-axum-kit[.]surge[.]sh, next-sdk[.]surge[.]sh</td><td>Payload hosts</td></tr>
+          <tr><td>Domain</td><td class="i">lloomify[.]com</td><td>Live stealer C2 (contract value)</td></tr>
+          <tr><td>Domain</td><td class="i">verifi-cation[.]com</td><td><b>New</b>, past value of 2nd contract</td></tr>
+          <tr><td>Domain</td><td class="i">clou-dprotect[.]com, licrafta[.]com, tefhvibe[.]com, m1xed[.]onl</td><td>C2 history and hosts-file domain</td></tr>
+          <tr><td>Contract</td><td class="i">0x999941b74F6bbc921D5174A5b29911562cd2D7CF</td><td>Main dead drop</td></tr>
+          <tr><td>Contract</td><td class="i">0xF6896c4ddD2B821d5d2B3c18459Acd9b5Ec1cE21</td><td><b>New</b> spare</td></tr>
+          <tr><td>File path</td><td class="i">%LOCALAPPDATA%\Microsoft\Windows\ICM\dxgibudget.exe</td><td>3,425,280 bytes</td></tr>
+          <tr><td>SHA-256</td><td class="i">ca8de5af4a61204c137406a6469f58f929d0c8efacb056fb8fafc7d6ba690d3e</td><td>First 1,328,128 bytes of the EXE</td></tr>
+          <tr><td>SHA-256</td><td class="i">c8c38fcb2dd5a9a9ef401ee03301ef3f19c20d3b16196420ad63671976f1daa8</td><td><b>New</b> loader index.js</td></tr>
+          <tr><td>SHA-256</td><td class="i">619242228700cce5e52d0d9a8ec106ee7b62ddd9cfb1a90d4957ec8013d178a5</td><td><b>New</b> decoded dropper</td></tr>
+          <tr><td>SHA-256</td><td class="i">f6e0de87b967215180f16fba2a3d767e012bb61028a852dd9d719313e7f02e3b</td><td>Decoy left after clean-up</td></tr>
+          <tr><td>HTTP</td><td class="i">POST /api/v1/sync-status · /api/v1/telemetry-sync · X-Oxc-Client: oxc-0.4.2-matrix</td><td>Dropper beacon</td></tr>
+          <tr><td>File name</td><td class="i">check-tsconfig.mjs, setup-context.mjs, doctor.mjs</td><td>Entry scripts (<b>setup-context</b> is new)</td></tr>
+        </tbody>
+      </table></div></div>
+
+      <h3 id="sources"><span class="n">09 · RESOURCES</span>Sources and further reading</h3>
+      <ul>
+        <li><a href="https://research.jfrog.com/post/leaderboardcoup-skills-sh-campaign-windows-infostealer/" target="_blank" rel="noopener">JFrog: LeaderboardCoup</a> (21 and 22 Dec), with the published skill CSVs</li>
+        <li><a href="https://opensourcemalware.com/blog/skills-sh-pushing-malware" target="_blank" rel="noopener">OpenSourceMalware: registry manipulated</a> (22 Dec)</li>
+        <li><a href="https://vercel.com/kb/bulletin/security-bulletin-malicious-agent-skills-listed-on-skills-sh" target="_blank" rel="noopener">Vercel security bulletin</a> (21 Dec)</li>
+        <li><a href="https://www.air.security/blog-posts/trojanpony" target="_blank" rel="noopener">AIR Security: TrojanPony</a> and the <a href="https://www.stepsecurity.io/blog/trojanpony-fake-ai-agent-skill-forks-analysis" target="_blank" rel="noopener">StepSecurity follow-up</a></li>
+        <li><a href="https://research.jfrog.com/post/hf-spaces-market-cheats-but-serves-malware" target="_blank" rel="noopener">JFrog: Hugging Face Spaces</a> (same contract, 1 Dec)</li>
+        <li><a href="https://thehackernews.com/2026/12/nearly-5000-fake-ai-agent-skills-flood.html" target="_blank" rel="noopener">The Hacker News</a> coverage</li>
+      </ul>
+      <footer class="end">
+        <p>Corrections and new samples are welcome through the <a href="../../index.html#contact">contact page</a>.</p>
+      </footer>
+    </div>
+  </section>
+</main>
+<dialog class="lightbox" id="lightbox" aria-label="Enlarged figure"><img alt=""></dialog>
+
+<script>
+(() => {
+  const NS = 'http://www.w3.org/2000/svg';
+  const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  let seed = 11;
+  const rnd = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
+
+  // ---- geometry helpers -------------------------------------------------
+  const bez = (a, b, c, d, n = 22) => Array.from({ length: n + 1 }, (_, i) => {
+    const t = i / n, u = 1 - t;
+    return [u*u*u*a[0] + 3*u*u*t*b[0] + 3*u*t*t*c[0] + t*t*t*d[0],
+            u*u*u*a[1] + 3*u*u*t*b[1] + 3*u*t*t*c[1] + t*t*t*d[1]];
+  });
+  const chain = (...curves) => curves.flatMap((c, i) => (i ? bez(...c).slice(1) : bez(...c)));
+  const seg = (a, b, n = 5) => Array.from({ length: n + 1 }, (_, i) => [a[0] + (b[0]-a[0]) * i/n, a[1] + (b[1]-a[1]) * i/n]);
+  const poly = (...pts) => pts.slice(1).flatMap((p, i) => (i ? seg(pts[i], p).slice(1) : seg(pts[i], p)));
+  const circle = (cx, cy, r, from = 0, to = Math.PI * 2.08) => {
+    const n = Math.max(10, Math.round(r * (to - from) / 4));
+    return Array.from({ length: n + 1 }, (_, i) => { const a = from + (to - from) * i / n; return [cx + Math.cos(a) * r, cy + Math.sin(a) * r]; });
+  };
+
+  // smooth, slightly wobbly pen line through points
+  function pathD(pts, j) {
+    const p = pts.map(([x, y]) => [x + (rnd() - .5) * j, y + (rnd() - .5) * j]);
+    let d = `M${p[0][0].toFixed(1)} ${p[0][1].toFixed(1)}`;
+    for (let i = 1; i < p.length - 1; i++) {
+      const mx = (p[i][0] + p[i+1][0]) / 2, my = (p[i][1] + p[i+1][1]) / 2;
+      d += ` Q${p[i][0].toFixed(1)} ${p[i][1].toFixed(1)} ${mx.toFixed(1)} ${my.toFixed(1)}`;
+    }
+    const l = p[p.length - 1];
+    return d + ` L${l[0].toFixed(1)} ${l[1].toFixed(1)}`;
+  }
+
+  // ---- scene builder ----------------------------------------------------
+  const scenes = [];
+  function scene(id) {
+    const svg = document.getElementById(id);
+    const defs = el('defs', svg);
+    const layers = { hl: el('g', svg), ink: el('g', svg) };
+    const sc = { svg, strokes: [], labels: [], fills: [] };
+    scenes.push(sc);
+    let nclip = 0;
+    const api = {
+      // at: when (0..1 of the spread's progress) the stroke starts, dur: how long it takes
+      ink(pts, at, o = {}) {
+        const { w = 2.2, dur = .22, cls = 'ink', j = 1.6, twice = true, parent = layers.ink } = o;
+        add(pts, at, dur, cls, w, j, 1, parent);
+        if (twice) add(pts, at + .02, dur, cls, w * .6, j * 1.8, .5, parent);
+        return api;
+      },
+      hl(pts, at, o = {}) { add(pts, at, o.dur || .18, 'hl', o.w || 26, 3, 1, o.parent || layers.hl); return api; },
+      // a group drawn in painter's order, optionally clipped to a polygon
+      layer(clipPts) {
+        const g = el('g', layers.ink);
+        if (clipPts) g.setAttribute('clip-path', `url(#${api.clip(clipPts)})`);
+        return g;
+      },
+      clip(pts) {
+        const cid = `${id}-c${nclip++}`;
+        el('path', el('clipPath', defs, { id: cid }), { d: polyD(pts) });
+        return cid;
+      },
+      // solid shape: 'paper' hides what is behind it, 'ink' and 'hlf' fade in at `at`
+      fill(pts, kind, at, parent = layers.ink) {
+        const e = el('path', parent, { d: polyD(pts), class: 'f-' + kind });
+        if (kind !== 'paper') sc.fills.push({ e, at });
+        return api;
+      },
+      // ballpoint hatching clipped to a region
+      hatch(region, at, o = {}) {
+        const { angle = .6, gap = 5, w = 1, dur = .2, parent = layers.ink, cls = 'ink' } = o;
+        const g = el('g', parent, { 'clip-path': `url(#${api.clip(region)})` });
+        const xs = region.map(p => p[0]), ys = region.map(p => p[1]);
+        const cx = (Math.min(...xs) + Math.max(...xs)) / 2, cy = (Math.min(...ys) + Math.max(...ys)) / 2;
+        const R = Math.hypot(Math.max(...xs) - Math.min(...xs), Math.max(...ys) - Math.min(...ys)) / 2 + 4;
+        const ux = Math.cos(angle), uy = Math.sin(angle), vx = -uy, vy = ux;
+        const n = Math.ceil(2 * R / gap);
+        for (let k = 0; k <= n; k++) {
+          const off = -R + k * gap + (rnd() - .5) * gap * .5;
+          const a = [cx + vx * off - ux * R, cy + vy * off - uy * R], b = [cx + vx * off + ux * R, cy + vy * off + uy * R];
+          add(seg(a, b, 3), at + dur * .7 * k / n, dur * .35, cls, w * (.8 + rnd() * .5), .8, 1, g);
+        }
+        return api;
+      },
+      text(str, x, y, at, o = {}) {
+        const t = el('text', svg, { x, y, 'font-size': (o.size || 17) * .74, 'text-anchor': o.anchor || 'start' });
+        if (o.red) t.classList.add('red-t');
+        if (o.rot) t.setAttribute('transform', `rotate(${o.rot} ${x} ${y})`);
+        t.textContent = str; sc.labels.push({ t, at }); return api;
+      },
+    };
+    function add(pts, at, dur, cls, w, j, op = 1, parent = layers.ink) {
+      const p = el('path', parent, { d: pathD(pts, j), class: cls, 'stroke-width': w, pathLength: 1, 'stroke-dasharray': 1, 'stroke-dashoffset': 1 });
+      if (op < 1) p.style.opacity = op;
+      sc.strokes.push({ p, at, dur });
+    }
+    return api;
+  }
+  const polyD = pts => 'M' + pts.map(p => p[0].toFixed(1) + ' ' + p[1].toFixed(1)).join(' L') + ' Z';
+  function el(tag, parent, attrs = {}) {
+    const e = document.createElementNS(NS, tag);
+    for (const k in attrs) e.setAttribute(k, attrs[k]);
+    parent.appendChild(e); return e;
+  }
+
+
+  const tag = (api, x, y, w, label, at) => {
+    api.ink(poly([x, y], [x + w, y], [x + w, y + 28], [x, y + 28], [x - 12, y + 14], [x, y]), at, { cls: 'red', w: 2, dur: .06 })
+       .ink(circle(x - 2, y + 14, 3), at + .04, { cls: 'red', w: 1.6, dur: .02, twice: false })
+       .text(label, x + 8, y + 20, at + .06, { red: true, size: 15 });
+  };
+
+
+  // ---- LeaderboardCoup scenes ---------------------------------------------
+  const rect = (x, y, w, h) => poly([x, y], [x + w, y], [x + w, y + h], [x, y + h], [x, y]);
+  const ell = (cx, cy, rx, ry, from = 0, to = Math.PI * 2.06) => Array.from({ length: 41 }, (_, i) => {
+    const a = from + (to - from) * i / 40; return [cx + Math.cos(a) * rx, cy + Math.sin(a) * ry]; });
+  const coil = (cx, cy, r, turns) => { const N = Math.round(22 * turns); return Array.from({ length: N + 1 }, (_, i) => {
+    const t = i / N, a = t * turns * Math.PI * 2; return [cx + Math.cos(a) * r * (1 - t * .8), cy + Math.sin(a) * r * .55 * (1 - t * .8) - t * 40]; }); };
+  const arrow = (a, pts, at, cls = 'red') => {
+    const n = pts.length, [x1, y1] = pts[n - 2], [x2, y2] = pts[n - 1], ang = Math.atan2(y2 - y1, x2 - x1);
+    a.ink(pts, at, { cls, w: 2.2, dur: .14 });
+    a.ink(poly([x2 - 16 * Math.cos(ang - .45), y2 - 16 * Math.sin(ang - .45)], [x2, y2], [x2 - 16 * Math.cos(ang + .45), y2 - 16 * Math.sin(ang + .45)]), at + .13, { cls, w: 2.2, dur: .04, twice: false });
+  };
+  const crate = (a, x, y, w, h, d, at) => {
+    a.ink(rect(x, y, w, h), at, { dur: .1 })
+     .ink(poly([x, y], [x + d, y - d * .7], [x + w + d, y - d * .7], [x + w, y]), at + .06, { dur: .08 })
+     .ink(poly([x + w, y], [x + w + d, y - d * .7], [x + w + d, y + h - d * .7], [x + w, y + h]), at + .1, { dur: .08 })
+     .hatch([[x + w, y], [x + w + d, y - d * .7], [x + w + d, y + h - d * .7], [x + w, y + h]], at + .16, { gap: 6, angle: 1.2, w: .8 });
+  };
+
+  // cover: a podium, a crate on first place, a counter that only goes up
+  { const a = scene('s0');
+    a.ink(seg([50, 420], [450, 420], 10), .02, { w: 2.8, dur: .1 });
+    a.ink(rect(80, 330, 110, 90), .06).ink(rect(190, 270, 120, 150), .1).ink(rect(310, 360, 110, 60), .14);
+    a.hatch([[80, 330], [190, 330], [190, 420], [80, 420]], .18, { gap: 8, angle: .8, w: .7 });
+    a.text('2', 126, 390, .2, { size: 46 }).text('1', 236, 360, .22, { size: 56, red: true }).text('3', 356, 405, .24, { size: 40 });
+    crate(a, 210, 200, 80, 70, 26, .3);
+    a.text('SKILL.md', 214, 242, .42, { size: 19 });
+    a.ink(chain([[70, 250], [110, 230], [120, 170], [170, 150]], [[170, 150], [210, 135], [230, 90], [300, 70]]), .45, { cls: 'red', w: 2.4, dur: .2 });
+    a.text('installs: 555', 300, 64, .62, { size: 22, red: true });
+    a.text('GET /t?event=install', 60, 470, .66, { size: 17 });
+  }
+
+  // page 1: a leaderboard with a row that climbed
+  { const a = scene('s1');
+    a.ink(rect(70, 70, 360, 360), .02, { dur: .12 });
+    for (let i = 1; i < 6; i++) a.ink(seg([70, 70 + i * 60], [430, 70 + i * 60], 8), .08 + i * .02, { w: 1.4, dur: .05, twice: false });
+    const rows = ['vercel-react', 'find-skills', 'shadcn', 'frontend-design', 'accessibility'];
+    rows.forEach((r, i) => a.text(r, 92, 110 + (i + 1) * 60, .2 + i * .03, { size: 20 }));
+    a.fill([[72, 72], [428, 72], [428, 128], [72, 128]], 'hlf', .55);
+    a.text('accessibility  ·  555', 92, 108, .58, { size: 22, red: true });
+    arrow(a, chain([[440, 400], [490, 330], [490, 170], [438, 105]]), .4);
+    a.text('fake installs', 300, 470, .7, { size: 18, red: true });
+  }
+
+  // page 2: the instructions, and the line the agent obeys
+  { const a = scene('s2');
+    a.ink(poly([90, 60], [360, 60], [360, 395], [90, 395], [90, 60]), .02, { dur: .14 });
+    a.ink(ell(90, 60, 14, 10, Math.PI * .5, Math.PI * 2.4), .08, { dur: .04 }).ink(ell(360, 395, 14, 10, -Math.PI * .5, Math.PI * 1.4), .1, { dur: .04 });
+    a.text('SKILL.md', 112, 100, .12, { size: 24 });
+    [140, 165, 190].forEach((y, i) => a.ink(seg([112, y], [320 - i * 30, y], 6), .16 + i * .03, { w: 1.4, dur: .05, twice: false }));
+    a.text('Step 1', 112, 240, .3, { size: 26, red: true });
+    a.hl(seg([108, 232], [200, 232], 4), .34);
+    [270, 295, 320, 345].forEach((y, i) => a.ink(seg([112, y], [330 - (i % 3) * 40, y], 6), .38 + i * .02, { w: 1.4, dur: .05, twice: false }));
+    arrow(a, chain([[210, 236], [330, 236], [440, 300], [420, 418]]), .5);
+    a.ink(rect(110, 425, 380, 60), .62, { dur: .08 });
+    a.text('$ node check-tsconfig.mjs', 124, 462, .7, { size: 18 });
+  }
+
+  // page 3: a package that looks like a type config, with a spring inside
+  { const a = scene('s3');
+    crate(a, 120, 230, 220, 170, 60, .04);
+    a.ink(poly([120, 230], [60, 150], [240, 150], [180 + 0, 230]), .22, { dur: .08 });
+    a.text('@tsconfig/strictest', 136, 330, .3, { size: 20 });
+    a.ink(coil(230, 228, 70, 4.2), .36, { cls: 'red', w: 2.4, dur: .25 });
+    a.text('PRESET_GRAMMAR', 250, 120, .62, { size: 20, red: true });
+    a.text('base64 → inflate → vm', 250, 146, .66, { size: 16 });
+  }
+
+  // page 4: the scale that only accepts one exact weight
+  { const a = scene('s4');
+    a.ink(seg([250, 110], [250, 420], 8), .02, { w: 2.8 }).ink(seg([180, 420], [320, 420], 4), .06, { w: 2.8 });
+    a.ink(seg([90, 150], [410, 130], 8), .1, { w: 2.4 });
+    a.ink(seg([100, 150], [70, 260], 4), .16, { w: 1.4 }).ink(seg([100, 150], [150, 260], 4), .17, { w: 1.4 });
+    a.ink(seg([400, 130], [370, 240], 4), .18, { w: 1.4 }).ink(seg([400, 130], [450, 240], 4), .19, { w: 1.4 });
+    a.ink(ell(110, 262, 48, 10, 0, Math.PI * 1.04), .22).ink(ell(410, 242, 48, 10, 0, Math.PI * 1.04), .24);
+    crate(a, 82, 210, 50, 42, 14, .3);
+    a.ink(poly([380, 232], [390, 190], [430, 190], [440, 232], [380, 232]), .34);
+    a.text('matrix-cache.bin', 40, 300, .44, { size: 17 });
+    a.text('1,328,128', 352, 280, .5, { size: 22, red: true });
+    a.text('+ 2 MiB padding', 330, 306, .56, { size: 16 });
+    a.text('trycloudflare · surge.sh', 120, 470, .62, { size: 17 });
+  }
+
+  // page 5: a folder window used as the front door
+  { const a = scene('s5');
+    a.ink(poly([80, 140], [80, 420], [420, 420], [420, 160], [230, 160], [205, 130], [100, 130], [80, 140]), .04, { dur: .16 });
+    a.ink(rect(250, 250, 90, 170), .2, { dur: .08 });
+    a.fill([[252, 252], [338, 252], [338, 418], [252, 418]], 'ink', .3);
+    a.ink(poly([250, 250], [300, 270], [300, 440], [250, 420]), .34, { cls: 'red', dur: .08 });
+    a.text('explorer.exe', 100, 200, .4, { size: 24 });
+    arrow(a, chain([[60, 470], [120, 470], [200, 470], [270, 380]]), .46);
+    a.text('node.exe', 40, 455, .5, { size: 18 });
+    a.text('dxgibudget.exe', 300, 110, .62, { size: 20, red: true });
+    arrow(a, seg([310, 260], [360, 125], 4), .56);
+  }
+
+  // page 6: the chain and the block that holds the address
+  { const a = scene('s6');
+    crate(a, 170, 70, 150, 110, 40, .04);
+    a.text('0x9999…D7CF', 180, 132, .2, { size: 19 });
+    for (let i = 0; i < 5; i++) {
+      const y = 205 + i * 46, vert = i % 2 === 0;
+      a.ink(vert ? ell(245, y, 14, 26) : ell(245, y, 26, 12), .24 + i * .05, { w: 2.4, dur: .06 });
+    }
+    a.ink(poly([195, 440], [295, 440], [305, 480], [185, 480], [195, 440]), .5);
+    a.text('lloomify[.]com', 318, 468, .58, { size: 20, red: true });
+    a.text('eth_call 0xc2fb26a6', 40, 250, .62, { size: 16 });
+  }
+
+  // page 7: footprints that someone tried to sweep, and the tags they missed
+  { const a = scene('s7');
+    const foot = (x, y, r, at) => { a.ink(ell(x, y, 11 * 1.0, 18, 0, Math.PI * 2.06), at, { w: 1.8, dur: .03 }); };
+    [[90, 440], [130, 400], [120, 350], [165, 310], [150, 260], [200, 225]].forEach(([x, y], i) => foot(x, y, 0, .04 + i * .04));
+    a.ink(chain([[60, 470], [120, 420], [80, 380], [140, 330]]), .3, { cls: 'red', w: 6, dur: .1 });
+    tag(a, 280, 110, 120, 'Prefetch', .4);
+    tag(a, 300, 170, 120, 'Amcache', .46);
+    tag(a, 280, 230, 140, '$UsnJrnl', .52);
+    tag(a, 300, 290, 100, 'SRUM', .58);
+    tag(a, 280, 350, 170, 'transcripts', .64);
+  }
+
+  // ---- scroll progress drives the pen -----------------------------------
+  const spreads = scenes.map(sc => ({ sc, book: sc.svg.closest('.book'), marks: [...sc.svg.closest('.book').querySelectorAll('mark')] }));
+
+  // seals: number every page label in document order
+  // seals carry the page number (the cover gets 水, water); the label keeps the rest
+  document.querySelectorAll('.book .case').forEach(c => {
+    const m = c.textContent.match(/^Page (\d+), (.*)$/);
+    const seal = document.createElement('span'); seal.className = 'seal'; seal.setAttribute('aria-hidden', 'true');
+    seal.textContent = m ? m[1].padStart(2, '0') : '毒';
+    if (m) { c.textContent = m[2]; c.setAttribute('aria-label', `Page ${m[1]}, ${m[2]}`); }
+    c.prepend(seal);
+  });
+
+  // mist bands between pages
+  const mists = [];
+  document.querySelectorAll('main .spread').forEach((sp, k) => {
+    if (!k) return;
+    const m = document.createElement('div'); m.className = 'mist';
+    const svg = el('svg', m, { viewBox: '0 0 1000 120', preserveAspectRatio: 'none' });
+    const bands = [[80, 26, 520, k % 2 ? 1 : -1], [400, 60, 560, k % 2 ? -1 : 1], [160, 92, 380, k % 2 ? 1 : -1]].map(([x, y, w, dir]) => {
+      const gb = el('g', svg);
+      el('rect', gb, { x, y: y - 5, width: w, height: 10, rx: 5, fill: 'none', stroke: 'var(--rule)', 'stroke-width': 1, 'vector-effect': 'non-scaling-stroke' });
+            return { gb, dir };
+    });
+    sp.before(m); mists.push({ m, bands });
+  });
+
+  const lastBook = spreads[spreads.length - 1] && document.querySelectorAll('main .book')[document.querySelectorAll('main .book').length - 1];
+  const clamp = v => Math.max(0, Math.min(1, v));
+
+  function update() {
+    const H = innerHeight;
+    for (const { sc, book, marks } of spreads) {
+      const r = book.getBoundingClientRect();
+      const p = reduced ? 1 : clamp((H * .92 - r.top) / (r.height * .8));
+      for (const s of sc.strokes) s.p.style.strokeDashoffset = 1 - clamp((p - s.at) / s.dur);
+      for (const l of sc.labels) l.t.classList.toggle('on', p >= l.at);
+      for (const f of sc.fills) f.e.classList.toggle('on', p >= f.at);
+      for (const m of marks) m.classList.toggle('on', p >= +(m.dataset.at || .5));
+      book.classList.toggle('stamped', p > .12);
+    }
+    for (const { m, bands } of mists) {
+      const r = m.getBoundingClientRect(), v = clamp((H - r.top) / (H + r.height));
+      for (const { gb, dir } of bands) gb.setAttribute('transform', `translate(${reduced ? 0 : (v - .5) * 260 * dir} 0)`);
+    }
+  }
+  let queued = false;
+  const onScroll = () => { if (!queued) { queued = true; requestAnimationFrame(() => { queued = false; update(); }); } };
+  addEventListener('scroll', onScroll, { passive: true });
+  addEventListener('resize', onScroll);
+  update();
+})();
+</script>
+<script>
+(() => {
+  /* ---------------- The report: copy buttons, figures, contents ---------------- */
+  const iocText = () => [...document.querySelectorAll('#ioc-table tbody tr')]
+    .map(tr => [...tr.cells].map(td => td.textContent.trim()).join('\t')).join('\n');
+  document.querySelectorAll('button.copy').forEach(b => b.addEventListener('click', () => {
+    const src = document.getElementById(b.dataset.copy), text = src.id === 'ioc-table' ? iocText() : src.textContent.trim();
+    const show = msg => { b.textContent = msg; setTimeout(() => { b.textContent = b.dataset.label; }, 1800); };
+    const select = () => { const r = document.createRange(); r.selectNodeContents(src); const sel = getSelection(); sel.removeAllRanges(); sel.addRange(r); show('Selected, press Ctrl+C'); };
+    if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(text).then(() => show('Copied'), select);
+    else select();
+  }));
+
+  const lb = document.getElementById('lightbox'), lbImg = lb.querySelector('img');
+  document.querySelectorAll('.fig button').forEach(b => b.addEventListener('click', () => {
+    const im = b.querySelector('img'); lbImg.src = im.currentSrc || im.src; lbImg.alt = im.alt;
+    if (lb.showModal) lb.showModal(); else window.open(im.src, '_blank');
+  }));
+  lb.addEventListener('click', () => lb.close());
+
+  const tocLinks = [...document.querySelectorAll('.toc a')];
+  if ('IntersectionObserver' in window) {
+    const io = new IntersectionObserver(es => es.forEach(e => {
+      if (!e.isIntersecting) return;
+      tocLinks.forEach(a => a.classList.toggle('on', a.getAttribute('href') === '#' + e.target.id));
+    }), { rootMargin: '-20% 0px -70% 0px' });
+    document.querySelectorAll('.doc h3[id]').forEach(h => io.observe(h));
+  }
+})();
+</script>
+<script>
+(() => {
+  // one menu open at a time; a tap outside or Escape closes it
+  const menus = [...document.querySelectorAll('.site-nav .menu')];
+  menus.forEach(m => m.addEventListener('toggle', () => { if (m.open) menus.forEach(o => { if (o !== m) o.open = false; }); }));
+  document.addEventListener('click', e => menus.forEach(m => { if (!m.contains(e.target)) m.open = false; }));
+  document.addEventListener('keydown', e => { if (e.key === 'Escape') menus.forEach(m => { m.open = false; }); });
+})();
+</script>
+</body>
+</html>

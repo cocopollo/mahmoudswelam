@@ -13,7 +13,8 @@
       try { seen = sessionStorage.getItem('intro-seen') === '1'; } catch (e) {}
       var calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
       var deep = location.hash && location.hash !== '#top';
-      if (force || !(seen || calm || deep)) d.classList.add('intro', 'intro-chrome');
+      // Turned off for now: plays only with ?intro. To turn it back on, use: force || !(seen || calm || deep)
+      if (force) d.classList.add('intro', 'intro-chrome');
     } catch (e) {}
     // failsafe: if the page script never starts, show the page as normal
     setTimeout(function () { if (!window.__introAlive) d.classList.remove('intro', 'intro-chrome'); }, 4000);
@@ -122,7 +123,7 @@
 
 <header>
   <strong><a href="#top" aria-label="Mahmoud Swelam, back to the top">Mahmoud Swelam</a></strong>
-  <nav class="site-nav" aria-label="Site"><details class="menu"><summary>Research</summary><div class="menu-panel"><p>Reports</p><a href="Reports/romulus-loader-c2/index.html">Hunting Romulus Loader C2</a><a href="Reports/StarkTech%20Incident%20Report%201dab727b1373804eb103cf7d2c5c8702.html">StarkTech incident report</a><p>Field notes</p><a href="war-ground/index.html">War Ground</a></div></details><details class="menu"><summary>Learning</summary><div class="menu-panel"><a href="detection-engineering/index.html">Detection engineering guide</a><a href="labs/index.html">DFIR labs</a><a href="/mahmoudswelam/learning/windows-intrusion-forensics/">Windows intrusion forensics</a></div></details><details class="menu"><summary>Art</summary><div class="menu-panel"><a href="art/index.html">Phantom Admin</a><a href="art/gallery/index.html">Gallery</a></div></details><a href="https://medium.com/@mahmoud.o.swelam" target="_blank" rel="noopener">Blog</a><a href="index.html#contact">Contact</a></nav>
+  <nav class="site-nav" aria-label="Site"><details class="menu"><summary>Research</summary><div class="menu-panel"><p>Reports</p><a href="Reports/leaderboardcoup/index.html">LeaderboardCoup: poisoned agent skills</a><a href="Reports/romulus-loader-c2/index.html">Hunting Romulus Loader C2</a><a href="Reports/StarkTech%20Incident%20Report%201dab727b1373804eb103cf7d2c5c8702.html">StarkTech incident report</a><p>Field notes</p><a href="war-ground/index.html">War Ground</a></div></details><details class="menu"><summary>Learning</summary><div class="menu-panel"><a href="detection-engineering/index.html">Detection engineering guide</a><a href="labs/index.html">DFIR labs</a><a href="/mahmoudswelam/learning/windows-intrusion-forensics/">Windows intrusion forensics</a></div></details><details class="menu"><summary>Art</summary><div class="menu-panel"><a href="art/index.html">Phantom Admin</a><a href="art/gallery/index.html">Gallery</a></div></details><a href="https://medium.com/@mahmoud.o.swelam" target="_blank" rel="noopener">Blog</a><a href="index.html#contact">Contact</a></nav>
 </header>
 
 <main>
