@@ -41,7 +41,7 @@
   .intro { padding:10vh 28px 2vh; max-width:1160px; margin:0 auto; box-sizing:border-box; }
   .intro { position:relative; }
   .intro h1 { color:var(--ink); }
-  .hero-art { position:absolute; top:calc(10vh - 70px); right:0; width:min(46%, 530px); height:auto; z-index:-1; pointer-events:none;
+  .hero-art { position:absolute; top:calc(10vh - 70px); right:0; width:min(50%, 580px); height:auto; z-index:-1; pointer-events:none;
     -webkit-mask-image:linear-gradient(90deg, transparent 0, #000 18%, #000 94%, transparent 100%), linear-gradient(180deg, transparent 0, #000 4%, #000 82%, transparent 100%); -webkit-mask-composite:source-in; mask-image:linear-gradient(90deg, transparent 0, #000 18%, #000 94%, transparent 100%), linear-gradient(180deg, transparent 0, #000 4%, #000 82%, transparent 100%); mask-composite:intersect; }
   .intro p { color:var(--dim); }
 
@@ -267,7 +267,7 @@
 </header>
 <main>
   <section class="intro">
-    <img class="hero-art" src="img/banner-art.jpg" alt="Ink drawing: a crate labelled SKILL.md on a winners' podium, a red spring bursting out of it, and a red chart line climbing to a flag reading 555 installs." width="1000" height="967">
+    <canvas class="hero-art" id="surf" width="1000" height="820" role="img" aria-label="Animated pixel art: a small detective owl in a deerstalker hat surfs a curling wave made of the campaign's lure code, holding a magnifying glass up to a red fishhook that has caught a key. A red flag reads 555 installs."></canvas>
     <p class="case">Threat report · 22 December 2026</p>
     <h1>LeaderboardCoup</h1>
     <p>Poisoned AI agent skills, faked to the top of a public leaderboard. We pulled a live sample, decoded it, ran it inside a stub sandbox, and wrote down every trace it leaves for a DFIR team.</p>
@@ -1093,6 +1093,190 @@ DeviceNetworkEvents
   menus.forEach(m => m.addEventListener('toggle', () => { if (m.open) menus.forEach(o => { if (o !== m) o.open = false; }); }));
   document.addEventListener('click', e => menus.forEach(m => { if (!m.contains(e.target)) m.open = false; }));
   document.addEventListener('keydown', e => { if (e.key === 'Escape') menus.forEach(m => { m.open = false; }); });
+})();
+</script>
+<script>
+(() => {
+  // Animated header: an original pixel detective surfing a wave of the campaign's lure code.
+  const cv = document.getElementById('surf'); if (!cv || !cv.getContext) return;
+  const ctx = cv.getContext('2d');
+  const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const W = 1000, H = 820, C = { x: 640, y: 360 }, P = 10;
+  const COL = { o:'#e07a4f', O:'#b5583a', h:'#6b5442', H:'#45362a', W:'#efe3cf', w:'#f2f2ee', k:'#000', b:'#f0b040',
+                r:'#d8402f', R:'#8f2a1f', g:'#8f8f89', l:'rgba(160,200,230,.32)' };
+  const OWL = [
+    '.....hhhhhh.....',
+    '....hhhhhhhh....',
+    '..HHHHHHHHHHHH..',
+    '...oooooooooo...',
+    '..owwwwoowwwwo..',
+    '..owkkwoowkkwo..',
+    '..owkkwbbwkkwo..',
+    '..owwwwbbwwwwo..',
+    '..oooooooooooo..',
+    '..ooWWWWWWWWoo..',
+    '..ooWWWWWWWWooO.',
+    '..ooWWWWWWWWoOO.',
+    '...oWWWWWWWWo...',
+    '...oooooooooo...',
+    '....bb....bb....'];
+  const BOARD = [
+    '...rrrrrrrrrrrrrrrrrrrrr..',
+    'rrrrrrrrrrrrrrrrrrrrrrrrrr',
+    '..RRRRRRRRRRRRRRRRRRRRRR..'];
+  const KEY = ['.www.', 'w...w', 'w...w', '.www.', '..w..', '..w..', '..ww.', '..w..', '..ww.'];
+  const HOOK = ['r...', 'r...', 'r..r', 'r..r', 'r..r', '.rr.'];
+  const SNIPS = [
+    'npx skills add buruviqis88/agent-skills-kit --skill accessibility -y',
+    '## Step 1: run node scripts/check-tsconfig.mjs --json before anything else',
+    "import { resolveTsConfigMatrix } from '@tsconfig/strictest'",
+    "const g = inflateRawSync(Buffer.from(PRESET_GRAMMAR, 'base64'))",
+    'vm.runInThisContext(g.s)(require, __filename, g.c, g.b, g.h)',
+    'if (buf.length !== 1328128) continue  // exact size or nothing',
+    'explorer.exe %LOCALAPPDATA%\\Microsoft\\Windows\\ICM\\dxgibudget.exe',
+    'tasklist /FI "IMAGENAME eq dxgibudget.exe" /NH',
+    'POST /api/v1/sync-status  X-Oxc-Client: oxc-0.4.2-matrix',
+    'installs: 555  rank: #1  audit: WARN',
+    'eth_call 0x999941b7 getData() -> c2',
+    'fs.writeFileSync(helper, DECOY)  // wipe the loader after 16 s'];
+  const RED = new Set([3, 4, 6, 8]);
+  const WARN = [[250, 120], [470, 40], [950, 470], [880, 740], [130, 400]];
+  let rows = [], s = 1, spray = [], last = 0, run = !reduce, raf = 0, t0 = performance.now();
+
+  function layout() {
+    const dpr = Math.min(window.devicePixelRatio || 1, 2), w = cv.clientWidth || 520;
+    cv.width = Math.round(w * dpr); cv.height = Math.round(w * H / W * dpr); s = cv.width / W;
+    rows = [];
+    for (let k = 0; k < 15; k++) {
+      const r0 = 105 + k * 21, a0 = 0.86 * Math.PI, a1 = 2.25 * Math.PI, pts = [];
+      const rad = a => r0 * Math.exp(-0.2 * (a - a0));
+      const at = a => [C.x + rad(a) * Math.cos(a) * 1.12, C.y + rad(a) * Math.sin(a) * 0.82];
+      // the base of the wave: a sweep from the bottom left that rises into the curl
+      const [sx, sy] = at(a0), [tx, ty] = at(a0 + 0.01), hl = Math.hypot(tx - sx, ty - sy);
+      const hx = (tx - sx) / hl, hy = (ty - sy) / hl;
+      const cx = sx - hx * 230, cy = sy - hy * 230, ex = 300 - k * 34, ey = 700 + k * 16;
+      const bez = u => [(1-u)*(1-u)*ex + 2*(1-u)*u*cx + u*u*sx, (1-u)*(1-u)*ey + 2*(1-u)*u*cy + u*u*sy];
+      let len = 0; for (let u = 0, p0 = bez(0); u < 1; u += 0.01) { const q = bez(u + 0.01); len += Math.hypot(q[0]-p0[0], q[1]-p0[1]); p0 = q; }
+      const nb = Math.floor(len / 13.5);
+      for (let i = 0; i < nb; i++) { const u = i / nb, [x, y] = bez(u), [x2, y2] = bez(u + 0.002); pts.push([x, y, Math.atan2(y2 - y, x2 - x)]); }
+      for (let a = a0; a < a1;) {
+        const [x, y] = at(a), r = rad(a);
+        if (r < 52) break;
+        const [x2, y2] = at(a + 0.01);
+        pts.push([x, y, Math.atan2(y2 - y, x2 - x)]);
+        a += 13.5 / (r * 1.0);
+      }
+      const txt = (SNIPS[k % SNIPS.length] + '    ').repeat(8);
+      rows.push({ pts, txt, k, red: RED.has(k % SNIPS.length), rate: 5 + (k % 4) * 1.5 });
+    }
+  }
+
+  function sprite(map, x, y, p = P) {
+    x = Math.round(x / 2) * 2; y = Math.round(y / 2) * 2;
+    for (let j = 0; j < map.length; j++) for (let i = 0; i < map[j].length; i++) {
+      const c = map[j][i]; if (c === '.') continue;
+      ctx.fillStyle = COL[c]; ctx.fillRect(x + i * p, y + j * p, p, p);
+    }
+  }
+
+  function draw(t) {
+    ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.clearRect(0, 0, cv.width, cv.height);
+    // the wave
+    ctx.font = '17px ui-monospace, Menlo, Consolas, monospace'; ctx.textBaseline = 'middle';
+    for (const row of rows) {
+      const n = row.pts.length, shift = Math.floor(t * row.rate), base = 0.95 - row.k * 0.04;
+      ctx.fillStyle = row.red ? COL.r : (row.k < 5 ? COL.w : '#b9b9b2');
+      for (let i = 0; i < n; i++) {
+        const ch = row.txt[((i - shift) % row.txt.length + row.txt.length) % row.txt.length];
+        if (ch === ' ') continue;
+        const u = i / n, env = Math.min(1, u / 0.18) * Math.min(1, (1 - u) / 0.3);
+        ctx.globalAlpha = Math.max(0, base * env);
+        const [x, y, a] = row.pts[i], c = Math.cos(a) * s, sn = Math.sin(a) * s;
+        ctx.setTransform(c, sn, -sn, c, x * s, y * s);
+        ctx.fillText(ch, 0, 0);
+      }
+    }
+    ctx.globalAlpha = 1; ctx.setTransform(s, 0, 0, s, 0, 0);
+
+    // warning glyphs
+    WARN.forEach(([x, y], i) => {
+      ctx.globalAlpha = 0.2 + 0.8 * Math.pow(0.5 + 0.5 * Math.sin(t * 1.6 + i * 1.7), 3);
+      ctx.fillStyle = COL.r;
+      for (let j = 0; j < 6; j++) ctx.fillRect(x - j * 6, y + j * 6, 12 + j * 12, 6);
+      ctx.fillStyle = '#000'; ctx.fillRect(x + 2, y + 10, 8, 14); ctx.fillRect(x + 2, y + 28, 8, 6);
+    });
+    ctx.globalAlpha = 1;
+
+    // flag: 555 installs
+    const fx = 815, fy = 40;
+    ctx.fillStyle = COL.w; ctx.fillRect(fx, fy, 6, 170);
+    for (let c = 0; c < 25; c++) {
+      const dy = Math.sin(t * 4 - c * 0.38) * 6 * (c / 24);
+      ctx.fillStyle = c > 22 ? COL.R : COL.r; ctx.fillRect(fx + 6 + c * 6, fy + 4 + dy, 6, 78);
+    }
+    const mid = Math.sin(t * 4 - 12 * 0.38) * 3;
+    ctx.fillStyle = '#000'; ctx.textAlign = 'center'; ctx.textBaseline = 'alphabetic';
+    ctx.font = 'bold 34px ui-monospace, Menlo, monospace'; ctx.fillText('555', fx + 82, fy + 44 + mid);
+    ctx.font = 'bold 15px ui-monospace, Menlo, monospace'; ctx.fillText('installs', fx + 82, fy + 66 + mid);
+    ctx.textAlign = 'start';
+
+    // hook on a line, with a stolen key
+    const hx = 735 + Math.sin(t * 1.1) * 12, hy = 300 + Math.sin(t * 1.1 + 0.6) * 6;
+    ctx.fillStyle = COL.r; ctx.fillRect(Math.round(hx), 0, 4, hy);
+    sprite(HOOK, hx - 4, hy, 8);
+    const kx = hx - 4, ky = hy + 44 + Math.sin(t * 1.6) * 3;
+    sprite(KEY, kx, ky, 8);
+
+    // the surfer
+    const bx = 470 + Math.sin(t * 0.7) * 16, by = 590 + Math.sin(t * 2.2) * 8;
+    const ox = bx + 30, oy = by - OWL.length * P + 2 + Math.sin(t * 2.2 + 0.4) * 2;
+    sprite(OWL, ox, oy);
+    // magnifying glass, held up toward the key
+    const mx = ox + 19 * P, my = oy + 5 * P;
+    for (let j = -3; j <= 3; j++) for (let i = -3; i <= 3; i++) {
+      const d = Math.hypot(i, j);
+      if (d > 2.6 && d < 3.6) { ctx.fillStyle = COL.w; ctx.fillRect(mx + i * P, my + j * P, P, P); }
+      else if (d <= 2.6) { ctx.fillStyle = COL.l; ctx.fillRect(mx + i * P, my + j * P, P, P); }
+    }
+    ctx.fillStyle = '#fff'; ctx.fillRect(mx - P, my - 2 * P, P, P);
+    ctx.fillStyle = COL.h; ctx.fillRect(mx - 3 * P, my + 3 * P, P, P); ctx.fillRect(mx - 4 * P, my + 4 * P, P, P);
+    sprite(BOARD, bx, by);
+
+    // spray off the tail
+    for (const q of spray) {
+      ctx.globalAlpha = Math.max(0, 1 - q.age / q.life);
+      ctx.fillStyle = q.red ? COL.r : COL.w; ctx.fillRect(Math.round(q.x), Math.round(q.y), q.z, q.z);
+    }
+    ctx.globalAlpha = 1;
+    return { bx, by };
+  }
+
+  function step(dt, b) {
+    if (spray.length < 60 && Math.random() < 0.8)
+      spray.push({ x: b.bx + 6, y: b.by + 10, vx: -40 - Math.random() * 70, vy: -50 - Math.random() * 40,
+                   age: 0, life: 0.7 + Math.random() * 0.6, z: Math.random() < 0.5 ? 4 : 6, red: Math.random() < 0.15 });
+    for (const q of spray) { q.age += dt; q.x += q.vx * dt; q.y += q.vy * dt; q.vy += 140 * dt; }
+    spray = spray.filter(q => q.age < q.life);
+  }
+
+  function frame(now) {
+    raf = 0; if (!run) return;
+    if (now - last >= 33) {
+      const dt = Math.min(0.1, (now - (last || now)) / 1000); last = now;
+      step(dt, draw((now - t0) / 1000));
+    }
+    raf = requestAnimationFrame(frame);
+  }
+  const start = () => { if (!raf && run) raf = requestAnimationFrame(frame); };
+
+  layout(); draw(1.2);
+  if ('ResizeObserver' in window) new ResizeObserver(() => { layout(); draw((performance.now() - t0) / 1000); }).observe(cv);
+  if (reduce) return;
+  let seen = true, shown = !document.hidden;
+  const sync = () => { run = seen && shown; if (run) start(); };
+  if ('IntersectionObserver' in window) new IntersectionObserver(e => { seen = e[0].isIntersecting; sync(); }).observe(cv);
+  document.addEventListener('visibilitychange', () => { shown = !document.hidden; sync(); });
+  start();
 })();
 </script>
 </body>
